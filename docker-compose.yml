@@ -1,0 +1,21 @@
+services:
+  sandbox-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aether_panel_landing_sandbox
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    # Aislamiento y límites de seguridad
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 2048M
+    restart: unless-stopped
