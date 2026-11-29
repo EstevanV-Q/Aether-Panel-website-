@@ -452,11 +452,11 @@ export default function TerraPage() {
   return (
     <div className="relative min-h-screen bg-[#0B0C0F] text-[#F2F3F5] overflow-x-hidden">
       <header className="fixed top-6 left-6 md:w-auto md:right-auto right-6 z-50 border border-white/10 backdrop-blur-md bg-[#0B0C0F]/80 rounded-[16px]">
-        <div className="w-full mx-auto px-6">
-          <div className="flex items-center gap-6 md:h-14 h-14">
+        <div className="w-full mx-auto px-4 md:px-6">
+          <div className="flex items-center gap-3 md:gap-6 h-14">
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="text-lg md:text-xl font-semibold font-mono hover:text-pink-400 transition-colors duration-300"
+              className="text-lg md:text-xl font-semibold font-mono hover:text-pink-400 transition-colors duration-300 shrink-0"
             >
               Aether Panel
             </button>
@@ -492,148 +492,168 @@ export default function TerraPage() {
               >
                 Install
               </button>
-              <div className="relative group" ref={versionPanelRef}>
-                <button
-                  onClick={() => setVersionPanelOpen(!versionPanelOpen)}
-                  className="text-xs md:text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300 flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/10"
-                >
-                  <span>v2.2.0</span>
-                  <svg
-                    className={`w-3 h-3 transition-transform duration-300 ${versionPanelOpen ? "rotate-180" : ""}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
+            </nav>
 
-                <AnimatePresence>
-                  {versionPanelOpen && (
+            {/* Selector de versión + Panel (visible en móvil y escritorio) */}
+            <div className="relative group ml-auto md:ml-0" ref={versionPanelRef}>
+              <button
+                onClick={() => {
+                  setVersionPanelOpen(!versionPanelOpen);
+                  if (isMenuOpen) setIsMenuOpen(false);
+                }}
+                className="text-xs md:text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300 flex items-center gap-1 px-2.5 md:px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/10"
+              >
+                <span>v2.2.0</span>
+                <svg
+                  className={`w-3 h-3 transition-transform duration-300 ${versionPanelOpen ? "rotate-180" : ""}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <AnimatePresence>
+                {versionPanelOpen && (
+                  <motion.div
+                    key="version-panel"
+                    initial={{ opacity: 0, y: -10, scale: 0.96, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -8, scale: 0.97, filter: "blur(6px)" }}
+                    transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.7 }}
+                    className="fixed left-6 right-6 top-[88px] md:absolute md:top-[38px] md:left-auto md:right-0 xl:left-0 xl:right-auto origin-top md:origin-top-right xl:origin-top-left md:w-[440px] rounded-xl border border-white/15 bg-[#0B0C0F]/95 backdrop-blur-3xl shadow-2xl z-50 overflow-hidden"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {/* GIF de fondo */}
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        backgroundImage: `url('/ASCII.gif')`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        opacity: 0.35,
+                      }}
+                    />
+                    {/* Degradado sutil */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/10 via-transparent to-[#0B0C0F]/45" />
+
+                    {/* Contenido */}
                     <motion.div
-                      key="version-panel"
-                      initial={{ opacity: 0, y: -10, scale: 0.96, filter: "blur(6px)" }}
-                      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                      exit={{ opacity: 0, y: -8, scale: 0.97, filter: "blur(6px)" }}
-                      transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.7 }}
-                      className="absolute top-[38px] right-0 xl:left-0 xl:right-auto origin-top-right xl:origin-top-left w-[440px] rounded-xl border border-white/15 bg-[#0B0C0F]/90 backdrop-blur-3xl shadow-2xl z-50 overflow-hidden"
-                      onClick={(e) => e.stopPropagation()}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.08, duration: 0.28, ease: "easeOut" }}
+                      className="relative z-30 p-4 md:p-5 h-full flex flex-col"
                     >
-                      {/* GIF de fondo */}
-                      <div
-                        className="absolute inset-0"
-                        style={{ backgroundImage: `url('/ASCII.gif')`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.35 }}
-                      />
-                      {/* Degradado sutil para dar contraste al contenido inferior */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/10 via-transparent to-[#0B0C0F]/45" />
-                      {/* Contenido */}
-                      <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.08, duration: 0.28, ease: "easeOut" }}
-                        className="relative z-30 p-5 h-full flex flex-col"
-                      >
-                        {/* Sección superior: dos columnas (la vertical es el border-r de la izquierda) */}
-                        <div className="flex">
-                          {/* Izquierda: Version y Tecnologias */}
-                          <div className="w-1/2 border-r border-white/20 pr-5 pb-4 flex flex-col gap-4">
-                            <div className="flex items-start gap-2">
-                              <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                              <div className="flex flex-col items-start gap-0.5">
-                                <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Version</p>
-                                <p className="text-sm text-[#F2F3F5] font-medium">v2.2.0</p>
-                                <p className="text-xs text-[#A7ABB3] leading-relaxed">Linux • Docker • amd64/arm64</p>
-                              </div>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                              <div className="flex flex-col items-start gap-1.5">
-                                <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Tecnologías</p>
-                                <div className="flex flex-col gap-1">
-                                  {["Go", "Astro", "React", "Tailwind"].map((tech) => (
-                                    <div key={tech} className="flex items-center gap-1.5">
-                                      <span className="text-pink-400 text-[10px]">✦</span>
-                                      <p className="text-sm text-[#F2F3F5] font-medium">{tech}</p>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          {/* Derecha: Novedades */}
-                          <div className="w-1/2 pl-5 pb-4">
-                            <div className="flex items-start gap-2 mb-3">
-                              <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Novedades v2.2.0</p>
-                            </div>
-                            <div className="space-y-2">
-                              <div className="flex items-start gap-2">
-                                <span className="text-pink-400 text-[10px] mt-1">•</span>
-                                <p className="text-xs text-[#A7ABB3] leading-relaxed">Templates comunitarios y visual editor</p>
-                              </div>
-                              <div className="flex items-start gap-2">
-                                <span className="text-pink-400 text-[10px] mt-1">•</span>
-                                <p className="text-xs text-[#A7ABB3] leading-relaxed">Permisos granulados por rol y servidor</p>
-                              </div>
-                              <div className="flex items-start gap-2">
-                                <span className="text-pink-400 text-[10px] mt-1">•</span>
-                                <p className="text-xs text-[#A7ABB3] leading-relaxed">Consola en vivo sobre WebSocket</p>
-                              </div>
-                              <div className="flex items-start gap-2">
-                                <span className="text-pink-400 text-[10px] mt-1">•</span>
-                                <p className="text-xs text-[#A7ABB3] leading-relaxed">Seguridad por defecto sin add-ons</p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* Línea horizontal divisoria: toca la vertical en T (no la cruza) */}
-                        <div className="w-full h-[1px] bg-white/20" />
-                        {/* Proyecto abajo - ancho completo, sin línea vertical */}
-                        <div className="flex flex-col items-start gap-2 pt-4">
+                      {/* Sección superior: dos columnas */}
+                      <div className="flex">
+                        {/* Izquierda: Version y Tecnologías */}
+                        <div className="w-1/2 border-r border-white/20 pr-3 md:pr-5 pb-4 flex flex-col gap-4">
                           <div className="flex items-start gap-2">
                             <span className="text-pink-400 text-xs mt-0.5">✦</span>
                             <div className="flex flex-col items-start gap-0.5">
-                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Proyecto</p>
-                              <p className="text-base text-[#F2F3F5] font-medium">Aether Panel</p>
+                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Version</p>
+                              <p className="text-sm text-[#F2F3F5] font-medium">v2.2.0</p>
+                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Linux • Docker • amd64/arm64</p>
                             </div>
                           </div>
-                          <p className="text-sm text-[#A7ABB3] leading-relaxed">
-                            Panel de código abierto para servidores de juegos y servicios. Cada servidor en su propio contenedor Docker, sin costes de licencia, nunca.
-                          </p>
-                          <div className="mt-4 flex w-86 justify-end">
-                            <button className="group relative w-75 overflow-hidden rounded-xl border border-pink-400/30 bg-pink-400/10 py-2.5 px-6 text-base font-medium text-pink-300 backdrop-blur-md transition-all duration-300 hover:border-pink-400/70 hover:bg-pink-400/20 hover:text-white hover:shadow-[0_0_20px_rgba(244,114,182,0.25)]">
-                              <span className="relative z-10 flex items-center justify-center tracking-wide">
-                                Donar
-                              </span>
-
-                              {/* Contenedor del ASCII ajustado para no desbordarse */}
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 select-none opacity-55 transition-all duration-300 group-hover:scale-110 group-hover:opacity-95"
-                              >
-                                <Ascii
-                                  piece={heart}
-                                  style={{
-                                    fontSize: "2px",
-                                    lineHeight: "2px",
-                                    width: "450px",
-                                    height: "50px",
-                                  }}
-                                />
+                          <div className="flex items-start gap-2">
+                            <span className="text-pink-400 text-xs mt-0.5">✦</span>
+                            <div className="flex flex-col items-start gap-1.5">
+                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Tecnologías</p>
+                              <div className="flex flex-col gap-1">
+                                {["Go", "Astro", "React", "Tailwind"].map((tech) => (
+                                  <div key={tech} className="flex items-center gap-1.5">
+                                    <span className="text-pink-400 text-[10px]">✦</span>
+                                    <p className="text-sm text-[#F2F3F5] font-medium">{tech}</p>
+                                  </div>
+                                ))}
                               </div>
-                            </button>
+                            </div>
                           </div>
                         </div>
-                      </motion.div>
+
+                        {/* Derecha: Novedades */}
+                        <div className="w-1/2 pl-3 md:pl-5 pb-4">
+                          <div className="flex items-start gap-2 mb-3">
+                            <span className="text-pink-400 text-xs mt-0.5">✦</span>
+                            <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Novedades v2.2.0</p>
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex items-start gap-2">
+                              <span className="text-pink-400 text-[10px] mt-1">•</span>
+                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Templates comunitarios y visual editor</p>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <span className="text-pink-400 text-[10px] mt-1">•</span>
+                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Permisos granulados por rol y servidor</p>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <span className="text-pink-400 text-[10px] mt-1">•</span>
+                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Consola en vivo sobre WebSocket</p>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <span className="text-pink-400 text-[10px] mt-1">•</span>
+                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Seguridad por defecto sin add-ons</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Línea horizontal divisoria */}
+                      <div className="w-full h-[1px] bg-white/20" />
+
+                      {/* Proyecto abajo */}
+                      <div className="flex flex-col items-start gap-2 pt-4">
+                        <div className="flex items-start gap-2">
+                          <span className="text-pink-400 text-xs mt-0.5">✦</span>
+                          <div className="flex flex-col items-start gap-0.5">
+                            <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Proyecto</p>
+                            <p className="text-base text-[#F2F3F5] font-medium">Aether Panel</p>
+                          </div>
+                        </div>
+                        <p className="text-xs md:text-sm text-[#A7ABB3] leading-relaxed">
+                          Panel de código abierto para servidores de juegos y servicios. Cada servidor en su propio contenedor Docker, sin costes de licencia, nunca.
+                        </p>
+
+                        {/* Contenedor del botón Donar adaptable a móvil y escritorio */}
+                        <div className="mt-4 flex w-full justify-center">
+                          <button className="group relative w-full max-w-[270px] overflow-hidden rounded-xl border border-pink-400/35 bg-pink-400/10 py-2.5 px-6 text-base font-medium text-pink-300 backdrop-blur-md transition-all duration-300 hover:border-pink-400/75 hover:bg-pink-400/20 hover:text-white hover:shadow-[0_0_24px_rgba(244,114,182,0.3)] active:scale-[0.98]">
+                            {/* Texto desplazado ligeramente a la derecha para equilibrar visualmente el corazón */}
+                            <span className="relative z-10 flex items-center justify-center pl-5 tracking-wide">
+                              Donar
+                            </span>
+
+                            {/* Contenedor centrado verticalmente que evita que el corazón se corte */}
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center select-none opacity-75 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100"
+                            >
+                              <Ascii
+                                piece={heart}
+                                style={{
+                                  fontSize: "2px",
+                                  lineHeight: "2px",
+                                  width: "120px",
+                                  height: "46px",
+                                }}
+                              />
+                            </div>
+                          </button>
+                        </div>
+                      </div>
                     </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </nav>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden ml-auto p-2 hover:bg-white/5 rounded-lg transition-colors duration-300"
+              onClick={() => {
+                setIsMenuOpen(!isMenuOpen);
+                if (versionPanelOpen) setVersionPanelOpen(false);
+              }}
+              className="md:hidden p-2 hover:bg-white/5 rounded-lg transition-colors duration-300"
               aria-label="Toggle menu"
             >
               {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
