@@ -17,7 +17,7 @@ export const meta = {
     cols: 64,
     rows: 13,
     fps: 20,
-    options: { words: ["AETHER", "PANEL", "FOR", "FOREVER"] },
+    options: { words: ["AETHER", "PANEL", "FREE", "FOR", "FOREVER"] },
 } satisfies Meta<DissolveOptions>;
 
 // Capitals as polylines in a 4 by 6 box, y down.

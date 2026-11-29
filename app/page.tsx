@@ -251,6 +251,7 @@ import * as radar from "@/components/ui/ASCII/radar"
 import * as cloudsea from "@/components/ui/ASCII/cloud-sea"
 import * as amerfort from "@/components/ui/ASCII/amer-fort"
 import * as dissolve from "@/components/ui/ASCII/dissolve"
+import { heart } from "ascii.rest/pieces";
 
 // Piezas ASCII locales disponibles por nombre en `securityShowcase`.
 // Cualquier otro nombre se carga desde el catálogo de ascii.rest (p. ej. "matrix-rain").
@@ -599,6 +600,29 @@ export default function TerraPage() {
                           <p className="text-sm text-[#A7ABB3] leading-relaxed">
                             Panel de código abierto para servidores de juegos y servicios. Cada servidor en su propio contenedor Docker, sin costes de licencia, nunca.
                           </p>
+                          <div className="mt-4 flex w-86 justify-end">
+                            <button className="group relative w-75 overflow-hidden rounded-xl border border-pink-400/30 bg-pink-400/10 py-2.5 px-6 text-base font-medium text-pink-300 backdrop-blur-md transition-all duration-300 hover:border-pink-400/70 hover:bg-pink-400/20 hover:text-white hover:shadow-[0_0_20px_rgba(244,114,182,0.25)]">
+                              <span className="relative z-10 flex items-center justify-center tracking-wide">
+                                Donar
+                              </span>
+
+                              {/* Contenedor del ASCII ajustado para no desbordarse */}
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 select-none opacity-55 transition-all duration-300 group-hover:scale-110 group-hover:opacity-95"
+                              >
+                                <Ascii
+                                  piece={heart}
+                                  style={{
+                                    fontSize: "2px",
+                                    lineHeight: "2px",
+                                    width: "450px",
+                                    height: "50px",
+                                  }}
+                                />
+                              </div>
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     </motion.div>
@@ -1027,7 +1051,7 @@ export default function TerraPage() {
                       }`}
                   >
                     <feature.icon
-                      className={`w-6 h-6 flex-shrink-0 mt-1 transition-colors ${selectedFeature === i ? "text-green-400" : "text-green-500/60"
+                      className={`w-6 h-6 flex-shrink-0 mt-1 transition-colors ${selectedFeature === i ? "text-green-400" : "text-green-800/60"
                         }`}
                     />
                     <div className="flex-1">
@@ -1277,7 +1301,7 @@ export default function TerraPage() {
                     placeholder="Enter your email"
                     className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-[#F2F3F5] placeholder-[#A7ABB3] focus:outline-none focus:border-pink-400/50 focus:ring-1 focus:ring-pink-400/20 transition-all"
                   />
-                  <button className="px-4 py-2 border rounded-lg text-xs font-medium hover:bg-pink-500/30 hover:border-pink-500/50 transition-all bg-green-800 border-green-700 text-white">
+                  <button className="px-4 py-2 border rounded-lg text-xs font-medium hover:bg-pink-500/30 hover:border-pink-500/50 transition-all bg-amber-700 border-orange-400 text-white">
                     Subscribe
                   </button>
                 </div>
