@@ -13,6 +13,11 @@
   --accent-pink: #ec4899;
   --accent-purple: #a855f7;
 
+  /* Tipografías originales del navbar (se mantienen sin cambios) */
+  --font-nav: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-nav-serif: Georgia, "Times New Roman", serif;
+  --font-nav-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   /* Original tokens for compatibility */
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -50,9 +55,9 @@
 }
 
 @theme inline {
-  --font-sans: "Geist", "Geist Fallback";
-  --font-serif: "Georgia", "Times New Roman", serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-sans: var(--font-departure), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: var(--font-departure), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-departure), ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -98,6 +103,29 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* El navbar y su menú conservan la tipografía original */
+.nav-typography {
+  font-family: var(--font-nav);
+}
+.nav-typography .font-sans {
+  font-family: var(--font-nav);
+}
+.nav-typography .font-serif {
+  font-family: var(--font-nav-serif);
+}
+.nav-typography .font-mono {
+  font-family: var(--font-nav-mono);
+}
+
+/* Las piezas ASCII mantienen su rejilla monoespaciada para no descuadrarse.
+   Usan la monoespaciada original porque DepartureMono no incluye los bloques
+   box-drawing / cuarto de bloque (U+2500-259F) que dibujan muchas piezas. */
+pre[role="img"] {
+  font-family: var(--font-ascii), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
 }
 
 /* LUMERA Glass Morphism Styles */

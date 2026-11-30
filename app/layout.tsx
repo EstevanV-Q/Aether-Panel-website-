@@ -1,11 +1,23 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import localFont from "next/font/local"
+import { Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const departureMono = localFont({
+  src: "./font/DepartureMono-1.500/DepartureMono-Regular.woff2",
+  variable: "--font-departure",
+  display: "swap",
+})
+
+// Las piezas ASCII conservan la monoespaciada original: incluye los bloques
+// box-drawing (U+2500-259F) que DepartureMono no tiene y que descuadran la rejilla.
+const asciiMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-ascii",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: "Aether Panel — Open Source Game Server Panel",
@@ -44,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="bg-[#0B0C0F]">
+    <html lang="en" className={`${departureMono.variable} ${asciiMono.variable} bg-[#0B0C0F]`}>
       <body className={`font-sans antialiased bg-[#0B0C0F]`}>
         {children}
         <Analytics />

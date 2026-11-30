@@ -451,7 +451,7 @@ export default function TerraPage() {
 
   return (
     <div className="relative min-h-screen bg-[#0B0C0F] text-[#F2F3F5] overflow-x-hidden">
-      <header className="fixed top-6 left-6 md:w-auto md:right-auto right-6 z-50 border border-white/10 backdrop-blur-md bg-[#0B0C0F]/80 rounded-[16px]">
+      <header className="nav-typography fixed top-6 left-6 md:w-auto md:right-auto right-6 z-50 border border-white/10 backdrop-blur-md bg-[#0B0C0F]/80 rounded-[16px]">
         <div className="w-full mx-auto px-4 md:px-6">
           <div className="flex items-center gap-3 md:gap-6 h-14">
             <button
@@ -669,7 +669,7 @@ export default function TerraPage() {
       </header>
 
       {isMenuOpen && (
-        <div className="fixed inset-0 bg-[#0B0C0F]/95 backdrop-blur-md z-40 flex flex-col items-start justify-end pb-16 pt-24 px-6 overflow-y-auto">
+        <div className="nav-typography fixed inset-0 bg-[#0B0C0F]/95 backdrop-blur-md z-40 flex flex-col items-start justify-end pb-16 pt-24 px-6 overflow-y-auto">
           <div className="flex flex-col gap-6 md:gap-8 items-start text-left w-full">
             <button
               onClick={() => scrollToSection("metrics")}
@@ -750,14 +750,25 @@ export default function TerraPage() {
           }}
         >
           <div className="text-center mb-8 md:mb-12">
-            <h1 className="font-serif text-[44px] leading-[1.1] md:text-[72px] md:leading-[1.05] font-medium mb-6 text-balance">
+            <h1 className="font-serif text-[44px] leading-[1.1] md:text-[72px] md:leading-[1.05] font-medium mb-6">
               <span
-                className={`block stagger-reveal text-7xl font-light transition-all duration-500 md:text-8xl ${wordFade ? "opacity-100 blur-0" : "opacity-0 blur-lg"
+                className={`block stagger-reveal text-[min(6.7vw,80px)] leading-[1.05] font-light whitespace-nowrap transition-all duration-500 ${wordFade ? "opacity-100 blur-0" : "opacity-0 blur-lg"
                   }`}
               >
-                All your <AnimatedText key={dynamicWordIndex} text={dynamicWords[dynamicWordIndex]} delay={0} />
+                <span className="relative inline-block whitespace-nowrap">
+                  {/* Reserva el ancho de la palabra más larga para que la línea no se mueva */}
+                  <span aria-hidden className="invisible">
+                    All your Discord bots
+                  </span>
+                  <span className="absolute inset-0 text-center">
+                    All your <AnimatedText key={dynamicWordIndex} text={dynamicWords[dynamicWordIndex]} delay={0} />
+                  </span>
+                </span>
               </span>
-              <span className="block stagger-reveal text-7xl font-light md:text-8xl" style={{ animationDelay: "90ms" }}>
+              <span
+                className="block stagger-reveal text-[min(6.7vw,80px)] leading-[1.05] font-light whitespace-nowrap"
+                style={{ animationDelay: "90ms" }}
+              >
                 servers. One panel.
               </span>
             </h1>
