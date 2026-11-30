@@ -463,6 +463,12 @@ export default function TerraPage() {
 
             <nav className="hidden md:flex items-center gap-8">
               <button
+                onClick={() => window.open("https://docs.aetherpanel.es", "_blank", "noopener,noreferrer")}
+                className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
+              >
+                Docs
+              </button>
+              <button
                 onClick={() => scrollToSection("metrics")}
                 className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
@@ -486,12 +492,12 @@ export default function TerraPage() {
               >
                 FAQ
               </button>
-              <button
+              {/* <button
                 onClick={() => scrollToSection("cta")}
                 className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
                 Install
-              </button>
+              </button> */}
             </nav>
 
             {/* Selector de versión + Panel (visible en móvil y escritorio) */}
