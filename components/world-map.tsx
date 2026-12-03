@@ -8,9 +8,10 @@ interface WorldMapProps {
   experiences: Experience[]
   selectedExperience: Experience | null
   onSelectExperience: (exp: Experience | null) => void
+  alt?: string
 }
 
-export function WorldMap({ experiences, selectedExperience, onSelectExperience }: WorldMapProps) {
+export function WorldMap({ experiences, selectedExperience, onSelectExperience, alt = "World map" }: WorldMapProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [dimensions, setDimensions] = useState({ width: 1138, height: 640 })
@@ -72,7 +73,7 @@ export function WorldMap({ experiences, selectedExperience, onSelectExperience }
   return (
     <div ref={containerRef} className="relative w-full h-full">
       <div className="relative w-full h-auto">
-        <img src="/map.svg" alt="World Map" className="w-full h-auto" />
+        <img src="/map.svg" alt={alt} className="w-full h-auto" />
       </div>
     </div>
   )

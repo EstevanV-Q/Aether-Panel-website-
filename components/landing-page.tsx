@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { PawPrint, Trees, Satellite, Menu, X, Youtube, Instagram, ChevronDown, Github, Copy } from "lucide-react"
+import Link from "next/link"
 import { AnimatedText } from "@/components/animated-text"
+import { dictionaries, getSecurityShowcase, type Locale } from "@/lib/i18n"
 import { CustomDroneIcon } from "@/components/drone-icon"
 import { WorldMap } from "@/components/world-map"
 import { experiences } from "@/lib/experience-data"
@@ -12,238 +14,6 @@ import type { Experience } from "@/lib/experience-data"
 //import { Github } from "lucide-react";
 import { FaDiscord, FaPaypal } from "react-icons/fa";
 
-const securityShowcase: { ascii: string; group: string; title: string; description: string; highlight: string }[] = [
-  // Seguridad
-  {
-    ascii: "matrix-rain",
-    group: "Seguridad",
-    title: "Contraseñas y sesiones resistentes a filtraciones",
-    description: "Autenticación con bcrypt y sesiones cuyo token nunca se guarda en claro.",
-    highlight:
-      "El token de sesión es un UUID v4 aleatorio y en la base de datos solo se guarda su hash SHA-256. La sesión dura 1 hora de inactividad con renovación deslizante.",
-  },
-  {
-    ascii: "split-flap",
-    group: "Seguridad",
-    title: "2FA/TOTP con recuperación de un solo uso",
-    description: "Segundo factor real, con códigos de recuperación que tampoco se almacenan en claro.",
-    highlight:
-      "Se generan 10 códigos de recuperación de un solo uso guardados como hash blake2b-256; regenerarlos invalida los anteriores y cada código se borra al usarse.",
-  },
-  {
-    ascii: "bar-chart",
-    group: "Seguridad",
-    title: "Limitador de intentos por cuenta, no por IP",
-    description: "Protección contra fuerza bruta que funciona igual detrás de un proxy inverso.",
-    highlight:
-      "Se cuentan 10 intentos por cuenta cada 15 minutos, compartidos entre login web, OAuth2, contraseña SFTP y códigos 2FA.",
-  },
-  {
-    ascii: "glider-gun",
-    group: "Seguridad",
-    title: "Anti-bot propio por prueba de trabajo",
-    description: "Captcha interno activado por defecto, sin depender de un tercero.",
-    highlight:
-      "El reto SHA-256 va firmado con HMAC-SHA256, caduca a los 10 minutos y solo se acepta una vez; la solución no se puede reutilizar.",
-  },
-  {
-    ascii: "glitch",
-    group: "Seguridad",
-    title: "Protección de mismo origen para cookies y WebSocket",
-    description:
-      "Cubre el CSRF que SameSite=Lax no cubre cuando el panel y un servidor de juego comparten IP.",
-    highlight:
-      "SameOriginGuard rechaza con 403 toda petición que lleve cookie del panel, cambie estado y venga de otro sitio.",
-  },
-  {
-    ascii: "box-frames",
-    group: "Seguridad",
-    title: "Cabeceras HTTP, CORS y logs endurecidos",
-    description: "Superficie web con defensas en profundidad.",
-    highlight:
-      "CORS permite llamadas desde cualquier origen, pero con AllowCredentials = false: otros sitios pueden usar un token bearer, nunca la cookie del usuario.",
-  },
-  {
-    ascii: "maze",
-    group: "Seguridad",
-    title: "Modelo de permisos con límites duros",
-    description: "Permisos granulares que no se pueden escalar guardando un scope en el sitio equivocado.",
-    highlight:
-      "Hay más de 70 scopes; una fila de permisos de servidor solo conserva scopes de servidor, así que un admin metido ahí se descarta.",
-  },
-  {
-    ascii: "morse",
-    group: "Seguridad",
-    title: "Confianza panel ↔ nodo con JWT Ed25519",
-    description: "Los nodos no aceptan órdenes sin una firma válida y ligada a ese nodo concreto.",
-    highlight:
-      "La audiencia del token es sha256('skypanel-daemon-aud:' + secretoDelNodo): un token capturado camino de un nodo no sirve contra otro.",
-  },
-  {
-    ascii: "terminal",
-    group: "Seguridad",
-    title: "API keys de facturación con mínimo privilegio",
-    description: "Integraciones tipo WHMCS/Paymenter sin sesiones humanas.",
-    highlight:
-      "Cada clave lleva su propia lista de acciones permitidas y se comprueba en cada ruta; no hereda los permisos de un administrador.",
-  },
-  {
-    ascii: "tv-static",
-    group: "Seguridad",
-    title: "Secretos que la API nunca devuelve",
-    description: "La configuración sensible se puede escribir, pero no leer desde el panel.",
-    highlight:
-      "GET /api/settings devuelve ******** para correo, Gemini, CurseForge, webhooks de Discord, licencia, S3, Cloudflare y Turnstile.",
-  },
-  {
-    ascii: "filetree",
-    group: "Seguridad",
-    title: "Confinamiento de archivos con openat2",
-    description:
-      "Toda la E/S de archivos queda dentro de la carpeta del servidor, incluso ante enlaces simbólicos.",
-    highlight:
-      "Las rutas se abren con openat2 y RESOLVE_BENEATH: el kernel rechaza .., rutas absolutas y enlaces que salgan de la raíz.",
-  },
-  {
-    ascii: "cube",
-    group: "Seguridad",
-    title: "Aislamiento de los contenedores de juego",
-    description: "Cada servidor corre en Docker con un usuario sin privilegios y límites de kernel.",
-    highlight:
-      "El juego corre como 988:988, con capacidades peligrosas eliminadas, no-new-privileges y un límite de 4.096 procesos/hilos por contenedor.",
-  },
-  {
-    ascii: "radar",
-    group: "Seguridad",
-    title: "Defensa SSRF en descargas de plantillas",
-    description: "Las URLs que edita un cliente no pueden alcanzar servicios internos del nodo.",
-    highlight:
-      "Loopback, link-local (incluidos los metadatos de nube) y multicast se rechazan siempre; las redes privadas, por defecto.",
-  },
-  {
-    ascii: "boot-log",
-    group: "Seguridad",
-    title: "Auditoría y trazabilidad",
-    description: "Hay evidencia de accesos y cambios, con retención y sin filtrar tokens en los logs.",
-    highlight:
-      "El registro de actividad guarda inicios de sesión, fallos y cambios con IP y navegador, con retención de 90 días.",
-  },
-  {
-    ascii: "spinners",
-    group: "Seguridad",
-    title: "Cadena de suministro y CI con controles de seguridad",
-    description: "El proyecto se analiza automáticamente en cada push y pull request.",
-    highlight:
-      "El workflow ejecuta tests con -race, gofmt, go vet, golangci-lint, Staticcheck, gosec y tres escaneos de Trivy.",
-  },
-  // Instalación
-  {
-    ascii: "progress-bar",
-    group: "Instalación",
-    title: "Instalador reproducible y con exclusión mutua",
-    description: "Un único script idempotente que se niega a correr dos veces a la vez.",
-    highlight:
-      "Usa set -Eeuo pipefail, umask 022 y un flock sobre /run/aetherpanel-install.lock: dos ejecuciones simultáneas no pueden pisarse.",
-  },
-  {
-    ascii: "dna-helix",
-    group: "Instalación",
-    title: "Dependencias con verificación de origen",
-    description: "No se confía en cualquier binario o repositorio.",
-    highlight:
-      "La clave GPG de Docker se compara contra la huella oficial 9DC858229FC7DD38854AE2D88D81803C0EBFCD88.",
-  },
-  {
-    ascii: "rain",
-    group: "Instalación",
-    title: "Secretos generados y permisos restrictivos",
-    description:
-      "Las contraseñas no se escriben en la línea de comandos ni quedan legibles para otros usuarios.",
-    highlight:
-      "Las contraseñas salen de /dev/urandom y la del administrador se pasa por variable de entorno, nunca por argv.",
-  },
-  {
-    ascii: "tunnel",
-    group: "Instalación",
-    title: "Base de datos y puertos expuestos solo donde deben",
-    description: "La instalación con dominio reduce la superficie de red.",
-    highlight:
-      "Con dominio y Nginx, el puerto del panel se publica solo en 127.0.0.1: no se puede entrar por http://IP:8080 saltándose el HTTPS.",
-  },
-  {
-    ascii: "lighthouse",
-    group: "Instalación",
-    title: "HTTPS y URL principal correctos desde el primer arranque",
-    description: "La instalación deja el panel listo para cookies Secure y enlaces no manipulables.",
-    highlight:
-      "Con --domain --ssl se pide un certificado de Let's Encrypt por HTTP-01, se renueva solo y Nginx se recarga tras la renovación.",
-  },
-  {
-    ascii: "solar-system",
-    group: "Instalación",
-    title: "Unión de nodos con código de un solo uso",
-    description: "Añadir un nodo no obliga a copiar secretos a mano ni a abrir una sesión.",
-    highlight:
-      "El código se genera con 20 bytes aleatorios en base32, se guarda solo como hash SHA-256, dura una hora y se invalida al usarse.",
-  },
-  {
-    ascii: "hourglass",
-    group: "Instalación",
-    title: "Operaciones destructivas con fricción",
-    description: "Desinstalar o reinstalar no es un clic accidental.",
-    highlight:
-      "Las opciones que borran datos piden escribir una palabra de confirmación; antes de borrar se ofrece una copia de la base de datos y de storage/.",
-  },
-  // Actualización
-  {
-    ascii: "newtons-cradle",
-    group: "Actualización",
-    title: "Actualización con copia verificada y vuelta atrás",
-    description: "La ruta install.sh --update está pensada para no dejar el panel roto.",
-    highlight:
-      "Guarda la imagen actual como :anterior y el commit previo; si la versión nueva no arranca, vuelve al código y a la imagen anteriores.",
-  },
-  {
-    ascii: "fractal-tree",
-    group: "Actualización",
-    title: "La actualización no cambia de rama ni pisa la configuración local",
-    description: "Se evita el clásico 'me actualicé y perdí mi configuración'.",
-    highlight:
-      "El .env se copia antes del checkout/pull y se restaura después; docker-compose.override.yml está fuera de git y sobrevive.",
-  },
-  {
-    ascii: "cpu-meters",
-    group: "Actualización",
-    title: "Se construye antes de reiniciar",
-    description: "La compilación no tumba el panel en marcha.",
-    highlight:
-      "panelUpdate.sh ejecuta docker compose build mientras el panel anterior sigue funcionando; solo después hace docker compose up -d.",
-  },
-  {
-    ascii: "gauge",
-    group: "Actualización",
-    title: "Comprobación de actualización con puerta de CI",
-    description:
-      "No se ofrece una actualización porque sí: se compara el commit desplegado con la punta de la rama.",
-    highlight:
-      "Antes de ofrecerla se consultan los workflow_runs de CI sobre el commit nuevo: si están pendientes o han fallado, la actualización no se ofrece.",
-  },
-  {
-    ascii: "sierpinski",
-    group: "Actualización",
-    title: "Endpoints de actualización con permisos y trazabilidad",
-    description: "Actualizar no está al alcance de cualquier usuario.",
-    highlight: "Los endpoints exigen settings.edit; los del nodo exigen el JWT Ed25519 del panel.",
-  },
-  {
-    ascii: "contour-map",
-    group: "Actualización",
-    title: "Canal de actualización acotado",
-    description: "Las entradas que vienen de GitHub o del repositorio se validan antes de usarse.",
-    highlight:
-      "Las consultas a GitHub son anónimas, con timeout de 15 segundos y límite de 8 MB; el SHA del commit y la rama se validan con expresiones regulares.",
-  },
-]
 import { Ascii } from "ascii.rest/react"
 import * as snowtrain from "@/components/ui/ASCII/snow-train"
 import * as filetree from "@/components/ui/ASCII/file-tree"
@@ -281,6 +51,14 @@ function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: strin
           const targetNum = Number.parseFloat(numericStr)
           const unit = value.replace(/[0-9.]/g, "")
 
+          // Mientras no hay dato real (o si el endpoint falla) se muestra el texto tal cual.
+          if (!Number.isFinite(targetNum)) {
+            setDisplayValue(value)
+            observer.disconnect()
+            return
+          }
+
+          setDisplayValue("0")
           let current = 0
           const increment = targetNum / 60
           const interval = setInterval(() => {
@@ -310,7 +88,14 @@ function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: strin
   )
 }
 
-export default function TerraPage() {
+export function LandingPage({ locale }: { locale: Locale }) {
+  const t = dictionaries[locale]
+  const securityShowcase = getSecurityShowcase(locale)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+
   const [isLoaded, setIsLoaded] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrollY, setScrollY] = useState(0)
@@ -324,12 +109,15 @@ export default function TerraPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const [versionPanelOpen, setVersionPanelOpen] = useState(false)
+  const [liveStats, setLiveStats] = useState<{ panels: number; servers: number; windowDays: number } | null>(null)
   const versionPanelRef = useRef<HTMLDivElement>(null)
   const dashboardRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
   const observerRef = useRef<IntersectionObserver>(null)
 
-  const dynamicWords = ["Minecraft", "Rust", "Discord bots", "websites", "game servers", "Docker", "your panel"]
+  const dynamicWords = t.hero.words
+  // Reserva el ancho de la palabra m?s larga del idioma activo
+  const heroGhost = `${t.hero.prefix} ${dynamicWords.reduce((a, b) => (b.length > a.length ? b : a))}`
 
   useEffect(() => {
     const wordInterval = setInterval(() => {
@@ -341,6 +129,38 @@ export default function TerraPage() {
     }, 3000)
 
     return () => clearInterval(wordInterval)
+  }, [])
+
+  // Estadísticas reales de la red: https://stats.aetherpanel.es/v1/stats
+  // (/v1/ping es el POST con el que cada panel reporta; la lectura pública es /v1/stats)
+  useEffect(() => {
+    let cancelled = false
+
+    const loadStats = async () => {
+      try {
+        const response = await fetch("https://stats.aetherpanel.es/v1/stats", { cache: "no-store" })
+        if (!response.ok) return
+        const data = await response.json()
+        if (cancelled) return
+        if (typeof data?.panels === "number" && typeof data?.servers === "number") {
+          setLiveStats({
+            panels: data.panels,
+            servers: data.servers,
+            windowDays: typeof data.windowDays === "number" ? data.windowDays : 30,
+          })
+        }
+      } catch {
+        // Si la API no responde se conserva el último dato (o el placeholder).
+      }
+    }
+
+    loadStats()
+    const refresh = setInterval(loadStats, 5 * 60 * 1000)
+
+    return () => {
+      cancelled = true
+      clearInterval(refresh)
+    }
   }, [])
 
   useEffect(() => {
@@ -453,7 +273,7 @@ export default function TerraPage() {
     <div className="relative min-h-screen bg-[#0B0C0F] text-[#F2F3F5] overflow-x-hidden">
       <header className="nav-typography fixed top-6 left-6 md:w-auto md:right-auto right-6 z-50 border border-white/10 backdrop-blur-md bg-[#0B0C0F]/80 rounded-[16px]">
         <div className="w-full mx-auto px-4 md:px-6">
-          <div className="flex items-center gap-3 md:gap-6 h-14">
+          <div className="flex items-center gap-3 md:gap-4 lg:gap-6 h-14">
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               className="text-lg md:text-xl font-semibold font-mono hover:text-pink-400 transition-colors duration-300 shrink-0"
@@ -461,36 +281,36 @@ export default function TerraPage() {
               Aether Panel
             </button>
 
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-7">
               <button
                 onClick={() => window.open("https://docs.aetherpanel.es", "_blank", "noopener,noreferrer")}
-                className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
+                className="text-sm whitespace-nowrap text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
-                Docs
+                {t.nav.docs}
               </button>
               <button
                 onClick={() => scrollToSection("metrics")}
-                className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
+                className="text-sm whitespace-nowrap text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
-                Stats
+                {t.nav.stats}
               </button>
               <button
                 onClick={() => scrollToSection("map")}
-                className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
+                className="text-sm whitespace-nowrap text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
-                Deployed Worldwide
+                {t.nav.deployed}
               </button>
               <button
                 onClick={() => scrollToSection("narrative")}
-                className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
+                className="text-sm whitespace-nowrap text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
-                Features
+                {t.nav.features}
               </button>
               <button
                 onClick={() => scrollToSection("faq")}
-                className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
+                className="text-sm whitespace-nowrap text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300"
               >
-                FAQ
+                {t.nav.faq}
               </button>
               {/* <button
                 onClick={() => scrollToSection("cta")}
@@ -500,158 +320,183 @@ export default function TerraPage() {
               </button> */}
             </nav>
 
-            {/* Selector de versión + Panel (visible en móvil y escritorio) */}
-            <div className="relative group ml-auto md:ml-0" ref={versionPanelRef}>
-              <button
-                onClick={() => {
-                  setVersionPanelOpen(!versionPanelOpen);
-                  if (isMenuOpen) setIsMenuOpen(false);
-                }}
-                className="text-xs md:text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300 flex items-center gap-1 px-2.5 md:px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/10"
-              >
-                <span>v2.2.0</span>
-                <svg
-                  className={`w-3 h-3 transition-transform duration-300 ${versionPanelOpen ? "rotate-180" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+            {/* Versión + idioma, agrupados y separados de la navegación */}
+            <div className="flex items-center gap-2 md:gap-3 ml-auto md:ml-0 shrink-0">
+              {/* Selector de versión + Panel */}
+              <div className="relative group" ref={versionPanelRef}>
+                <button
+                  onClick={() => {
+                    setVersionPanelOpen(!versionPanelOpen);
+                    if (isMenuOpen) setIsMenuOpen(false);
+                  }}
+                  className="text-xs md:text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors duration-300 flex items-center gap-1 px-2.5 md:px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/10"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              <AnimatePresence>
-                {versionPanelOpen && (
-                  <motion.div
-                    key="version-panel"
-                    initial={{ opacity: 0, y: -10, scale: 0.96, filter: "blur(6px)" }}
-                    animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: -8, scale: 0.97, filter: "blur(6px)" }}
-                    transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.7 }}
-                    className="fixed left-6 right-6 top-[88px] md:absolute md:top-[38px] md:left-auto md:right-0 xl:left-0 xl:right-auto origin-top md:origin-top-right xl:origin-top-left md:w-[440px] rounded-xl border border-white/15 bg-[#0B0C0F]/95 backdrop-blur-3xl shadow-2xl z-50 overflow-hidden"
-                    onClick={(e) => e.stopPropagation()}
+                  <span>v2.2.0</span>
+                  <svg
+                    className={`w-3 h-3 transition-transform duration-300 ${versionPanelOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    {/* GIF de fondo */}
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        backgroundImage: `url('/ASCII.gif')`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                        opacity: 0.35,
-                      }}
-                    />
-                    {/* Degradado sutil */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/10 via-transparent to-[#0B0C0F]/45" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
 
-                    {/* Contenido */}
+                <AnimatePresence>
+                  {versionPanelOpen && (
                     <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.08, duration: 0.28, ease: "easeOut" }}
-                      className="relative z-30 p-4 md:p-5 h-full flex flex-col"
+                      key="version-panel"
+                      initial={{ opacity: 0, y: -10, scale: 0.96, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -8, scale: 0.97, filter: "blur(6px)" }}
+                      transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.7 }}
+                      className="fixed left-6 right-6 top-[88px] md:absolute md:top-[38px] md:left-auto md:right-0 xl:left-0 xl:right-auto origin-top md:origin-top-right xl:origin-top-left md:w-[440px] rounded-xl border border-white/15 bg-[#0B0C0F]/95 backdrop-blur-3xl shadow-2xl z-50 overflow-hidden"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      {/* Sección superior: dos columnas */}
-                      <div className="flex">
-                        {/* Izquierda: Version y Tecnologías */}
-                        <div className="w-1/2 border-r border-white/20 pr-3 md:pr-5 pb-4 flex flex-col gap-4">
-                          <div className="flex items-start gap-2">
-                            <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                            <div className="flex flex-col items-start gap-0.5">
-                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Version</p>
-                              <p className="text-sm text-[#F2F3F5] font-medium">v2.2.0</p>
-                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Linux • Docker • amd64/arm64</p>
+                      {/* GIF de fondo */}
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          backgroundImage: `url('/ASCII.gif')`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                          opacity: 0.35,
+                        }}
+                      />
+                      {/* Degradado sutil */}
+                      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/10 via-transparent to-[#0B0C0F]/45" />
+
+                      {/* Contenido */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.08, duration: 0.28, ease: "easeOut" }}
+                        className="relative z-30 p-4 md:p-5 h-full flex flex-col"
+                      >
+                        {/* Sección superior: dos columnas */}
+                        <div className="flex">
+                          {/* Izquierda: Version y Tecnologías */}
+                          <div className="w-1/2 border-r border-white/20 pr-3 md:pr-5 pb-4 flex flex-col gap-4">
+                            <div className="flex items-start gap-2">
+                              <span className="text-pink-400 text-xs mt-0.5">✦</span>
+                              <div className="flex flex-col items-start gap-0.5">
+                                <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">{t.panel.version}</p>
+                                <p className="text-sm text-[#F2F3F5] font-medium">v2.2.0</p>
+                                <p className="text-xs text-[#A7ABB3] leading-relaxed">Linux • Docker • amd64/arm64</p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-start gap-2">
-                            <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                            <div className="flex flex-col items-start gap-1.5">
-                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Tecnologías</p>
-                              <div className="flex flex-col gap-1">
-                                {["Go", "Astro", "React", "Tailwind"].map((tech) => (
-                                  <div key={tech} className="flex items-center gap-1.5">
-                                    <span className="text-pink-400 text-[10px]">✦</span>
-                                    <p className="text-sm text-[#F2F3F5] font-medium">{tech}</p>
-                                  </div>
-                                ))}
+                            <div className="flex items-start gap-2">
+                              <span className="text-pink-400 text-xs mt-0.5">✦</span>
+                              <div className="flex flex-col items-start gap-1.5">
+                                <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">{t.panel.tech}</p>
+                                <div className="flex flex-col gap-1">
+                                  {["Go", "Astro", "React", "Tailwind"].map((tech) => (
+                                    <div key={tech} className="flex items-center gap-1.5">
+                                      <span className="text-pink-400 text-[10px]">✦</span>
+                                      <p className="text-sm text-[#F2F3F5] font-medium">{tech}</p>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           </div>
+
+                          {/* Derecha: Novedades */}
+                          <div className="w-1/2 pl-3 md:pl-5 pb-4">
+                            <div className="flex items-start gap-2 mb-3">
+                              <span className="text-pink-400 text-xs mt-0.5">✦</span>
+                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">{t.panel.news}</p>
+                            </div>
+                            <div className="space-y-2">
+                              {t.panel.newsItems.map((item) => (
+                                <div key={item} className="flex items-start gap-2">
+                                  <span className="text-pink-400 text-[10px] mt-1">•</span>
+                                  <p className="text-xs text-[#A7ABB3] leading-relaxed">{item}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </div>
 
-                        {/* Derecha: Novedades */}
-                        <div className="w-1/2 pl-3 md:pl-5 pb-4">
-                          <div className="flex items-start gap-2 mb-3">
+                        {/* Línea horizontal divisoria */}
+                        <div className="w-full h-[1px] bg-white/20" />
+
+                        {/* Proyecto abajo */}
+                        <div className="flex flex-col items-start gap-2 pt-4">
+                          <div className="flex items-start gap-2">
                             <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                            <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Novedades v2.2.0</p>
-                          </div>
-                          <div className="space-y-2">
-                            <div className="flex items-start gap-2">
-                              <span className="text-pink-400 text-[10px] mt-1">•</span>
-                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Templates comunitarios y visual editor</p>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <span className="text-pink-400 text-[10px] mt-1">•</span>
-                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Permisos granulados por rol y servidor</p>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <span className="text-pink-400 text-[10px] mt-1">•</span>
-                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Consola en vivo sobre WebSocket</p>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <span className="text-pink-400 text-[10px] mt-1">•</span>
-                              <p className="text-xs text-[#A7ABB3] leading-relaxed">Seguridad por defecto sin add-ons</p>
+                            <div className="flex flex-col items-start gap-0.5">
+                              <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">{t.panel.project}</p>
+                              <p className="text-base text-[#F2F3F5] font-medium">{t.panel.projectName}</p>
                             </div>
                           </div>
-                        </div>
-                      </div>
+                          <p className="text-xs md:text-sm text-[#A7ABB3] leading-relaxed">
+                            {t.panel.projectText}
+                          </p>
 
-                      {/* Línea horizontal divisoria */}
-                      <div className="w-full h-[1px] bg-white/20" />
+                          {/* Contenedor del botón Donar adaptable a móvil y escritorio */}
+                          <div className="mt-4 flex w-full justify-center">
+                            <button className="group relative w-full max-w-[270px] overflow-hidden rounded-xl border border-pink-400/35 bg-pink-400/10 py-2.5 px-6 text-base font-medium text-pink-300 backdrop-blur-md transition-all duration-300 hover:border-pink-400/75 hover:bg-pink-400/20 hover:text-white hover:shadow-[0_0_24px_rgba(244,114,182,0.3)] active:scale-[0.98]">
+                              {/* Texto desplazado ligeramente a la derecha para equilibrar visualmente el corazón */}
+                              <span className="relative z-10 flex items-center justify-center pl-5 tracking-wide">
+                                {t.panel.donate}
+                              </span>
 
-                      {/* Proyecto abajo */}
-                      <div className="flex flex-col items-start gap-2 pt-4">
-                        <div className="flex items-start gap-2">
-                          <span className="text-pink-400 text-xs mt-0.5">✦</span>
-                          <div className="flex flex-col items-start gap-0.5">
-                            <p className="text-[10px] uppercase tracking-[0.15em] text-[#A7ABB3]">Proyecto</p>
-                            <p className="text-base text-[#F2F3F5] font-medium">Aether Panel</p>
+                              {/* Contenedor centrado verticalmente que evita que el corazón se corte */}
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center select-none opacity-75 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100"
+                              >
+                                <Ascii
+                                  piece={heart}
+                                  style={{
+                                    fontSize: "2px",
+                                    lineHeight: "2px",
+                                    width: "120px",
+                                    height: "46px",
+                                  }}
+                                />
+                              </div>
+                            </button>
                           </div>
                         </div>
-                        <p className="text-xs md:text-sm text-[#A7ABB3] leading-relaxed">
-                          Panel de código abierto para servidores de juegos y servicios. Cada servidor en su propio contenedor Docker, sin costes de licencia, nunca.
-                        </p>
-
-                        {/* Contenedor del botón Donar adaptable a móvil y escritorio */}
-                        <div className="mt-4 flex w-full justify-center">
-                          <button className="group relative w-full max-w-[270px] overflow-hidden rounded-xl border border-pink-400/35 bg-pink-400/10 py-2.5 px-6 text-base font-medium text-pink-300 backdrop-blur-md transition-all duration-300 hover:border-pink-400/75 hover:bg-pink-400/20 hover:text-white hover:shadow-[0_0_24px_rgba(244,114,182,0.3)] active:scale-[0.98]">
-                            {/* Texto desplazado ligeramente a la derecha para equilibrar visualmente el corazón */}
-                            <span className="relative z-10 flex items-center justify-center pl-5 tracking-wide">
-                              Donar
-                            </span>
-
-                            {/* Contenedor centrado verticalmente que evita que el corazón se corte */}
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center select-none opacity-75 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100"
-                            >
-                              <Ascii
-                                piece={heart}
-                                style={{
-                                  fontSize: "2px",
-                                  lineHeight: "2px",
-                                  width: "120px",
-                                  height: "46px",
-                                }}
-                              />
-                            </div>
-                          </button>
-                        </div>
-                      </div>
+                      </motion.div>
                     </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <span className="hidden md:block w-px h-5 bg-white/10" aria-hidden="true" />
+
+              {/* Selector de idioma (escritorio) */}
+              <div
+                className="hidden md:flex items-center gap-1 text-[11px] md:text-xs font-medium"
+                aria-label={t.nav.language}
+              >
+                <Link
+                  href="/"
+                  aria-current={locale === "en" ? "page" : undefined}
+                  className={`px-1.5 py-0.5 rounded transition-colors duration-300 ${
+                    locale === "en"
+                      ? "text-[#F2F3F5] bg-white/10"
+                      : "text-[#A7ABB3] hover:text-[#F2F3F5]"
+                  }`}
+                >
+                  EN
+                </Link>
+                <span className="text-white/20">/</span>
+                <Link
+                  href="/es"
+                  aria-current={locale === "es" ? "page" : undefined}
+                  className={`px-1.5 py-0.5 rounded transition-colors duration-300 ${
+                    locale === "es"
+                      ? "text-[#F2F3F5] bg-white/10"
+                      : "text-[#A7ABB3] hover:text-[#F2F3F5]"
+                  }`}
+                >
+                  ES
+                </Link>
+              </div>
             </div>
 
             <button
@@ -660,7 +505,7 @@ export default function TerraPage() {
                 if (versionPanelOpen) setVersionPanelOpen(false);
               }}
               className="md:hidden p-2 hover:bg-white/5 rounded-lg transition-colors duration-300"
-              aria-label="Toggle menu"
+              aria-label={t.nav.menu}
             >
               {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -675,32 +520,49 @@ export default function TerraPage() {
               onClick={() => scrollToSection("metrics")}
               className="w-full text-left font-serif text-4xl sm:text-5xl md:text-7xl font-light leading-[1.05] text-[#F2F3F5] hover:text-pink-400 transition-colors duration-300"
             >
-              Stats
+              {t.nav.stats}
             </button>
             <button
               onClick={() => scrollToSection("map")}
               className="w-full text-left font-serif text-4xl sm:text-5xl md:text-7xl font-light leading-[1.05] text-[#F2F3F5] hover:text-pink-400 transition-colors duration-300"
             >
-              Deployed Worldwide
+              {t.nav.deployed}
             </button>
             <button
               onClick={() => scrollToSection("narrative")}
               className="w-full text-left font-serif text-4xl sm:text-5xl md:text-7xl font-light leading-[1.05] text-[#F2F3F5] hover:text-pink-400 transition-colors duration-300"
             >
-              Features
+              {t.nav.features}
             </button>
             <button
               onClick={() => scrollToSection("faq")}
               className="w-full text-left font-serif text-4xl sm:text-5xl md:text-7xl font-light leading-[1.05] text-[#F2F3F5] hover:text-pink-400 transition-colors duration-300"
             >
-              FAQ
+              {t.nav.faq}
             </button>
             <button
               onClick={() => scrollToSection("cta")}
               className="w-full text-left font-serif text-4xl sm:text-5xl md:text-7xl font-light leading-[1.05] text-[#F2F3F5] hover:text-pink-400 transition-colors duration-300"
             >
-              Install
+              {t.nav.install}
             </button>
+            <div className="flex items-center gap-2 pt-2 text-sm" aria-label={t.nav.language}>
+              <Link
+                href="/"
+                aria-current={locale === "en" ? "page" : undefined}
+                className={locale === "en" ? "text-[#F2F3F5]" : "text-[#A7ABB3] hover:text-[#F2F3F5]"}
+              >
+                EN
+              </Link>
+              <span className="text-white/20">/</span>
+              <Link
+                href="/es"
+                aria-current={locale === "es" ? "page" : undefined}
+                className={locale === "es" ? "text-[#F2F3F5]" : "text-[#A7ABB3] hover:text-[#F2F3F5]"}
+              >
+                ES
+              </Link>
+            </div>
           </div>
         </div>
       )}
@@ -758,10 +620,11 @@ export default function TerraPage() {
                 <span className="relative inline-block whitespace-nowrap">
                   {/* Reserva el ancho de la palabra más larga para que la línea no se mueva */}
                   <span aria-hidden className="invisible">
-                    All your Discord bots
+                    {heroGhost}
                   </span>
                   <span className="absolute inset-0 text-center">
-                    All your <AnimatedText key={dynamicWordIndex} text={dynamicWords[dynamicWordIndex]} delay={0} />
+                    {t.hero.prefix}{" "}
+                    <AnimatedText key={dynamicWordIndex} text={dynamicWords[dynamicWordIndex]} delay={0} />
                   </span>
                 </span>
               </span>
@@ -769,7 +632,7 @@ export default function TerraPage() {
                 className="block stagger-reveal text-[min(6.7vw,80px)] leading-[1.05] font-light whitespace-nowrap"
                 style={{ animationDelay: "90ms" }}
               >
-                servers. One panel.
+                {t.hero.line2}
               </span>
             </h1>
             <div className="relative max-w-[640px] mx-auto mb-8 stagger-reveal" style={{ animationDelay: "180ms" }}>
@@ -780,14 +643,17 @@ export default function TerraPage() {
               />
 
               <p className="text-[#D5D9E0] text-base md:text-lg leading-relaxed font-medium [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_0_18px_rgba(0,0,0,0.8)]">
-                The open-source game server panel for{" "}
+                {t.heroParagraph.before}
                 <span className="font-bold text-yellow-200">Minecraft</span>,{" "}
                 <span className="font-bold text-amber-300">Rust</span>,{" "}
                 <span className="font-bold bg-gradient-to-r from-sky-200 to-blue-400 bg-clip-text text-transparent [text-shadow:none]">
-                  Discord bots
-                </span> and websites, side by side. Every server in its own{" "}
-                <span className="font-bold text-white">Docker container</span>, on your machine, with{" "}
-                <span className="font-bold text-red-300">no licence fees</span>.
+                  {t.heroParagraph.discord}
+                </span>
+                {t.heroParagraph.afterWebsites}
+                <span className="font-bold text-white">{t.heroParagraph.docker}</span>
+                {t.heroParagraph.afterDocker}
+                <span className="font-bold text-red-300">{t.heroParagraph.noFees}</span>
+                {t.heroParagraph.end}
               </p>
             </div>
             <div className="stagger-reveal" style={{ animationDelay: "270ms" }}>
@@ -815,7 +681,7 @@ export default function TerraPage() {
                         setTimeout(() => setCopied(false), 2000)
                       }}
                       className="p-1.5 md:p-2 text-[#A7ABB3] hover:text-[#F2F3F5] hover:bg-white/10 rounded-full transition-colors duration-300"
-                      aria-label="Copy install command"
+                      aria-label={t.hero.copy}
                     >
                       <Copy className="w-4 h-4 md:w-5 h-5" />
                     </button>
@@ -823,7 +689,7 @@ export default function TerraPage() {
                 </div>
                 {copied && (
                   <span className="text-xs text-green-400 animate-pulse">
-                    ¡Copiado!
+                    {t.hero.copied}
                   </span>
                 )}
               </div>
@@ -842,7 +708,7 @@ export default function TerraPage() {
               >
                 <img
                   src="/dashboard-screenshot.png"
-                  alt="Aether Panel dashboard"
+                  alt={t.hero.dashboardAlt}
                   className="object-cover dashboard-image w-full h-auto"
                 />
               </div>
@@ -854,7 +720,7 @@ export default function TerraPage() {
       <section className="relative py-12 border-y border-white/5 bg-[#0B0C0F] overflow-hidden md:py-8 md:pt-8 md:pb-4">
         <div className="w-full">
           <p className="text-center text-xs md:text-sm uppercase tracking-[0.2em] text-[#A7ABB3] mb-8">
-            Projects and communities that back Aether Panel
+            {t.partners}
           </p>
           <div className="logo-marquee">
             <div className="logo-marquee-content">
@@ -879,7 +745,7 @@ export default function TerraPage() {
                 <div key={i} className="px-8 md:px-12 flex items-center justify-center flex-shrink-0">
                   <img
                     src={logo || "/placeholder.svg"}
-                    alt={`Partner logo ${i + 1}`}
+                    alt={`${t.map.logoAlt} ${i + 1}`}
                     className="h-32 md:h-24 w-auto object-contain opacity-60 hover:opacity-60 transition-all duration-300 brightness-0 invert"
                   />
                 </div>
@@ -892,7 +758,7 @@ export default function TerraPage() {
       <section id="metrics" className="relative py-20 md:py-32 px-4 animate-on-scroll md:pt-24 md:pb-20">
         <div className="max-w-[1120px] w-full mx-auto">
           <h2 className="font-serif text-[32px] leading-[1.15] md:text-[48px] md:leading-[1.1] font-medium mb-6 md:mb-8 text-center text-balance">
-            Server{" "}
+            {t.metrics.lead}
             <span
               className="inline-block"
               style={{
@@ -902,21 +768,29 @@ export default function TerraPage() {
                 backgroundClip: "text",
               }}
             >
-              Stats
-            </span>{" "}
-            at Scale
+              {t.metrics.accent}
+            </span>
+            {t.metrics.tail}
           </h2>
 
           <p className="text-[#A7ABB3] text-sm md:text-base mb-12 md:mb-16 text-center max-w-[600px] mx-auto leading-relaxed">
-            One command on a Linux box with Docker. The installer does the rest.
+            {t.metrics.subtitle}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 max-w-[800px] mx-auto">
             {[
-              { label: "COMMUNITY TEMPLATES", value: "61", desc: "ready to go", color: "pink" },
-              { label: "ROLE PERMISSIONS", value: "73", desc: "granular permissions", color: "purple" },
-              { label: "ACTIVE SERVERS", value: "11", desc: "running in the last 30 days", color: "pink" },
-              { label: "LICENCE FEES", value: "0", desc: "forever, Apache 2.0", color: "purple" },
+              {
+                label: t.metrics.panelsLabel,
+                value: liveStats ? String(liveStats.panels) : "—",
+                desc: t.metrics.panelsDesc(liveStats?.windowDays ?? 30),
+                color: "pink",
+              },
+              {
+                label: t.metrics.serversLabel,
+                value: liveStats ? String(liveStats.servers) : "—",
+                desc: t.metrics.serversDesc,
+                color: "purple",
+              },
             ].map((metric, i) => (
               <div
                 key={i}
@@ -944,13 +818,13 @@ export default function TerraPage() {
         <div className="text-center mb-16 md:mb-24 px-4">
           <div className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#A7ABB3] mb-10 flex flex-row-reverse items-center justify-start gap-2 pr-[15%]">
             <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
-            panel security
+            {t.security.eyebrow}
           </div>
           <h2 className="font-serif text-[32px] leading-[1.15] md:text-[48px] md:leading-[1.1] font-medium mb-6 text-balance">
-            Your security, always up to date
+            {t.security.title}
           </h2>
           <p className="text-[#A7ABB3] text-sm md:text-base max-w-[600px] mx-auto leading-relaxed">
-            Contraseñas, sesiones, permisos y aislamiento: seguridad en profundidad en cada capa del panel.
+            {t.security.subtitle}
           </p>
         </div>
 
@@ -996,13 +870,13 @@ export default function TerraPage() {
         <div className="text-center mb-12 md:mb-16 px-4">
           <div className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#A7ABB3] mb-6 flex items-center justify-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
-            DEPLOYED WORLDWIDE
+            {t.map.eyebrow}
           </div>
           <h2 className="font-serif text-[32px] leading-[1.15] md:text-[48px] md:leading-[1.1] font-medium mb-6 text-balance">
-            Your servers, anywhere
+            {t.map.title}
           </h2>
           <p className="text-[#A7ABB3] text-sm md:text-base max-w-[600px] mx-auto leading-relaxed">
-            Add servers as secondary nodes and manage them from the main panel.
+            {t.map.subtitle}
           </p>
         </div>
 
@@ -1010,6 +884,7 @@ export default function TerraPage() {
           experiences={experiences}
           selectedExperience={selectedExperience}
           onSelectExperience={setSelectedExperience}
+          alt={t.map.alt}
         />
       </section>
 
@@ -1019,14 +894,13 @@ export default function TerraPage() {
             <div className="max-w-[720px]">
               <div className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#A7ABB3] mb-6 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
-                PANEL FEATURES
+                {t.features.eyebrow}
               </div>
               <h2 className="font-serif text-[36px] leading-[1.15] md:text-[56px] md:leading-[1.1] font-medium mb-8 text-balance">
-                Everything you expect from a hosting panel
+                {t.features.title}
               </h2>
               <p className="text-[#A7ABB3] text-base md:text-lg leading-relaxed mb-12">
-                From live console and performance stats to file management and role permissions — everything ships
-                as defaults, with no paid add-ons.
+                {t.features.subtitle}
               </p>
 
               <div className="md:hidden mb-8">
@@ -1040,7 +914,7 @@ export default function TerraPage() {
                         "/deforestation-detect.png",
                       ][selectedFeature] || "/placeholder.svg"
                     }
-                    alt="Feature preview"
+                    alt={t.features.previewAlt}
                     className={`w-full h-full object-contain rounded-[20px] transition-opacity duration-300 ${imageFade ? "opacity-100" : "opacity-0"
                       }`}
                   />
@@ -1049,30 +923,10 @@ export default function TerraPage() {
 
               <div className="space-y-6">
                 {[
-                  {
-                    title: "Live Console",
-                    desc: "Send commands and follow the log in real time over WebSocket",
-                    icon: Satellite,
-                    image: "/drone.png",
-                  },
-                  {
-                    title: "Performance Stats",
-                    desc: "CPU, memory, disk and network per server, with 24h and 7-day history",
-                    icon: PawPrint,
-                    image: "/real-time-satellite.png",
-                  },
-                  {
-                    title: "File Manager",
-                    desc: "Drag and drop files, folder and archive uploads, native SFTP on every node",
-                    icon: Trees,
-                    image: "/biodiversity-tracking.png",
-                  },
-                  {
-                    title: "Community Templates",
-                    desc: "61 templates ready to go, plus a visual editor to build your own",
-                    icon: CustomDroneIcon,
-                    image: "/deforestation-detect.png",
-                  },
+                  { ...t.features.items[0], icon: Satellite, image: "/drone.png" },
+                  { ...t.features.items[1], icon: PawPrint, image: "/real-time-satellite.png" },
+                  { ...t.features.items[2], icon: Trees, image: "/biodiversity-tracking.png" },
+                  { ...t.features.items[3], icon: CustomDroneIcon, image: "/deforestation-detect.png" },
                 ].map((feature, i) => (
                   <button
                     key={i}
@@ -1109,19 +963,19 @@ export default function TerraPage() {
               <div className="relative w-full h-full h-[200px]">
                 {[
                   {
-                    title: "Live Console",
+                    title: t.features.items[0].title,
                     image: "/drone.png",
                   },
                   {
-                    title: "Performance Stats",
+                    title: t.features.items[1].title,
                     image: "/real-time-satellite.png",
                   },
                   {
-                    title: "File Manager",
+                    title: t.features.items[2].title,
                     image: "/biodiversity-tracking.png",
                   },
                   {
-                    title: "Community Templates",
+                    title: t.features.items[3].title,
                     image: "/deforestation-detect.png",
                   },
                 ].map((feature, i) => {
@@ -1157,10 +1011,10 @@ export default function TerraPage() {
           <div className="text-center mb-12 md:mb-16">
             <div className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#A7ABB3] mb-6 flex items-center justify-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
-              FREQUENTLY ASKED QUESTIONS
+              {t.faq.eyebrow}
             </div>
             <h2 className="font-serif text-[32px] leading-[1.15] md:text-[48px] md:leading-[1.1] font-medium mb-6 text-balance">
-              Frequently asked{" "}
+              {t.faq.lead}
               <span
                 className="inline-block"
                 style={{
@@ -1170,48 +1024,17 @@ export default function TerraPage() {
                   backgroundClip: "text",
                 }}
               >
-                questions
+                {t.faq.accent}
               </span>
-              ?
+              {t.faq.tail}
             </h2>
             <p className="text-[#A7ABB3] text-sm md:text-base max-w-[600px] mx-auto leading-relaxed">
-              Everything you need to know about Aether Panel and our open-source game server platform.
+              {t.faq.subtitle}
             </p>
           </div>
 
           <div className="space-y-4">
-            {[
-              {
-                question: "Is it free?",
-                answer:
-                  "Yes. Aether Panel is released under the Apache 2.0 license: you can use, modify and distribute it, including in a hosting business.",
-              },
-              {
-                question: "What do I need to install it?",
-                answer:
-                  "A Linux box with Docker. One command installs Docker if missing, builds the image, sets up Nginx, Let's Encrypt and the firewall, and creates your admin user. Tested on Ubuntu, Debian, Rocky Linux, Arch and openSUSE.",
-              },
-              {
-                question: "Is it only for games?",
-                answer:
-                  "No. While it's built for game servers (Minecraft, Rust, ARK, FiveM, Palworld, Valheim, Counter-Strike and more), it also runs Discord bots, websites, Node.js, Python, Go, PHP, Laravel, databases and anything you can containerize.",
-              },
-              {
-                question: "Is it related to PufferPanel?",
-                answer:
-                  "No. Aether Panel is an independent open-source project written in Go, with its own frontend in Astro and React.",
-              },
-              {
-                question: "Can I use several machines?",
-                answer:
-                  "Yes. Add servers as secondary nodes and manage them from the main panel. Each node runs only the daemon and pulls its own base images.",
-              },
-              {
-                question: "Can I sell servers with it?",
-                answer:
-                  "Yes. The Apache 2.0 license allows you to use Aether Panel in a hosting business. There are no licence fees, ever.",
-              },
-            ].map((faq, i) => (
+            {t.faq.items.map((faq, i) => (
               <div
                 key={i}
                 className="border border-white/10 rounded-xl overflow-hidden transition-all duration-300 hover:border-white/20"
@@ -1220,7 +1043,7 @@ export default function TerraPage() {
                   onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
                   className="w-full flex items-center justify-between p-6 text-left"
                 >
-                  <span className="text-base md:text-lg font-medium pr-4">{faq.question}</span>
+                  <span className="text-base md:text-lg font-medium pr-4">{faq.q}</span>
                   <ChevronDown
                     className={`w-5 h-5 flex-shrink-0 text-[#A7ABB3] transition-transform duration-300 ${openFaqIndex === i ? "rotate-180" : ""
                       }`}
@@ -1230,7 +1053,7 @@ export default function TerraPage() {
                   className={`overflow-hidden transition-all duration-300 ease-in-out ${openFaqIndex === i ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
                     }`}
                 >
-                  <p className="px-6 pb-6 text-sm md:text-base text-[#A7ABB3] leading-relaxed">{faq.answer}</p>
+                  <p className="px-6 pb-6 text-sm md:text-base text-[#A7ABB3] leading-relaxed">{faq.a}</p>
                 </div>
               </div>
             ))}
@@ -1264,18 +1087,18 @@ export default function TerraPage() {
         <div className="max-w-[800px] w-full mx-auto text-center relative z-10">
           <div className="inline-flex items-center gap-2 glass-pill px-4 py-2 rounded-full mb-8 text-xs md:text-sm text-[#A7ABB3]">
             <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
-            Open source. Always free.
+            {t.cta.badge}
           </div>
 
           <h2 className="font-serif text-[40px] leading-[1.15] md:text-[64px] md:leading-[1.1] font-medium mb-6 text-balance">
-            Your panel, up and running before your coffee cools.
+            {t.cta.title}
           </h2>
           <p className="text-[#A7ABB3] text-base md:text-lg mb-10 leading-relaxed max-w-[560px] mx-auto">
-            One command on a Linux server with Docker. No licence fees, no paid add-ons.
+            {t.cta.subtitle}
           </p>
 
           <Button className="glass-button text-base rounded-full bg-white/5 border border-white/20 hover:bg-white/15 hover:border-white/30 transition-all duration-300 text-white px-8 py-6 md:text-base">
-            Install for free
+            {t.cta.button}
           </Button>
         </div>
       </section>
@@ -1288,19 +1111,19 @@ export default function TerraPage() {
               <div className="flex flex-col gap-4">
                 <div className="text-lg font-semibold font-mono">Aether Panel</div>
                 <p className="text-xs text-[#A7ABB3] leading-relaxed">
-                  Open-source panel for game servers and services. Version 2.2.0, Apache 2.0 license.
+                  {t.footer.brandText}
                 </p>
                 <div className="flex items-center gap-4 mt-2">
                   <a href="https://github.com/Aether-Panel/Panel" target="_blank" rel="noopener noreferrer"
-                    className="text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors" aria-label="GitHub">
+                    className="text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors" aria-label={t.footer.githubLabel}>
                     <Github className="w-4 h-4" />
                   </a>
                   <a href="https://discord.gg/YrTVPRKr37" target="_blank" rel="noopener noreferrer"
-                    className="text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors" aria-label="Discord">
+                    className="text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors" aria-label={t.footer.discordLabel}>
                     <FaDiscord className="w-4 h-4" />
                   </a>
                   <a href="https://paypal.me/aetherpanel" target="_blank" rel="noopener noreferrer"
-                    className="text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors" aria-label="Donate">
+                    className="text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors" aria-label={t.footer.donateLabel}>
                     <FaPaypal className="w-4 h-4" />
                   </a>
                 </div>
@@ -1308,38 +1131,38 @@ export default function TerraPage() {
 
               {/* Project */}
               <div className="flex flex-col gap-4">
-                <div className="text-xs uppercase tracking-[0.15em] text-[#F2F3F5] font-semibold mb-2">Project</div>
+                <div className="text-xs uppercase tracking-[0.15em] text-[#F2F3F5] font-semibold mb-2">{t.footer.project}</div>
                 <div className="flex flex-col gap-3">
-                  <a href="https://github.com/Aether-Panel/Panel" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">GitHub</a>
-                  <a href="https://github.com/Aether-Panel/Panel/issues" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">Issues</a>
-                  <a href="https://github.com/Aether-Panel/Panel/blob/main/docs/en/setup/01-installation.md" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">Installation</a>
-                  <a href="https://github.com/Aether-Panel/Panel/blob/main/docs/en/reference/11-api-reference.md" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">API</a>
+                  <a href="https://github.com/Aether-Panel/Panel" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.github}</a>
+                  <a href="https://github.com/Aether-Panel/Panel/issues" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.issues}</a>
+                  <a href="https://github.com/Aether-Panel/Panel/blob/main/docs/en/setup/01-installation.md" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.installation}</a>
+                  <a href="https://github.com/Aether-Panel/Panel/blob/main/docs/en/reference/11-api-reference.md" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.api}</a>
                 </div>
               </div>
 
               {/* Ecosystem */}
               <div className="flex flex-col gap-4">
-                <div className="text-xs uppercase tracking-[0.15em] text-[#F2F3F5] font-semibold mb-2">Ecosystem</div>
+                <div className="text-xs uppercase tracking-[0.15em] text-[#F2F3F5] font-semibold mb-2">{t.footer.ecosystem}</div>
                 <div className="flex flex-col gap-3">
-                  <a href="https://discord.gg/YrTVPRKr37" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">Discord</a>
-                  <a href="https://paypal.me/aetherpanel" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">Donate</a>
-                  <a href="https://services.aetherpanel.es/es" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">Aether Services</a>
-                  <a href="https://templates.aetherpanel.es" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">Templates</a>
+                  <a href="https://discord.gg/YrTVPRKr37" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.discord}</a>
+                  <a href="https://paypal.me/aetherpanel" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.donate}</a>
+                  <a href="https://services.aetherpanel.es/es" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.services}</a>
+                  <a href="https://templates.aetherpanel.es" className="text-sm text-[#A7ABB3] hover:text-[#F2F3F5] transition-colors">{t.footer.templates}</a>
                 </div>
               </div>
 
               {/* Docs */}
               <div className="flex flex-col gap-4">
-                <div className="text-xs uppercase tracking-[0.15em] text-[#F2F3F5] font-semibold mb-2">Docs</div>
-                <p className="text-xs text-[#A7ABB3] mb-3">Installation, API reference and troubleshooting.</p>
+                <div className="text-xs uppercase tracking-[0.15em] text-[#F2F3F5] font-semibold mb-2">{t.footer.docs}</div>
+                <p className="text-xs text-[#A7ABB3] mb-3">{t.footer.docsText}</p>
                 <div className="flex flex-col gap-2">
                   <input
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder={t.footer.emailPlaceholder}
                     className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-[#F2F3F5] placeholder-[#A7ABB3] focus:outline-none focus:border-pink-400/50 focus:ring-1 focus:ring-pink-400/20 transition-all"
                   />
                   <button className="px-4 py-2 border rounded-lg text-xs font-medium hover:bg-pink-500/30 hover:border-pink-500/50 transition-all bg-amber-700 border-orange-400 text-white">
-                    Subscribe
+                    {t.footer.subscribe}
                   </button>
                 </div>
               </div>
@@ -1347,11 +1170,11 @@ export default function TerraPage() {
 
             {/* Footer Bottom */}
             <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#A7ABB3]">
-              <div>© 2025 Aether Panel. All rights reserved.</div>
+              <div>{t.footer.rights}</div>
               <div className="flex gap-6">
-                <a href="#" className="hover:text-[#F2F3F5] transition-colors">Privacy Policy</a>
-                <a href="#" className="hover:text-[#F2F3F5] transition-colors">Terms of Service</a>
-                <a href="#" className="hover:text-[#F2F3F5] transition-colors">Cookie Settings</a>
+                <a href="#" className="hover:text-[#F2F3F5] transition-colors">{t.footer.privacy}</a>
+                <a href="#" className="hover:text-[#F2F3F5] transition-colors">{t.footer.terms}</a>
+                <a href="#" className="hover:text-[#F2F3F5] transition-colors">{t.footer.cookies}</a>
               </div>
             </div>
           </div>
