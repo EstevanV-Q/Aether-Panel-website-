@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { PawPrint, Trees, Satellite, Menu, X, Youtube, Instagram, ChevronDown, Github, Copy } from "lucide-react"
@@ -15,6 +15,7 @@ import type { Experience } from "@/lib/experience-data"
 import { FaDiscord, FaPaypal } from "react-icons/fa";
 
 import { Ascii } from "ascii.rest/react"
+import FlexCarousel from "@/components/FlexCarousel"
 import * as snowtrain from "@/components/ui/ASCII/snow-train"
 import * as filetree from "@/components/ui/ASCII/file-tree"
 import * as radar from "@/components/ui/ASCII/radar"
@@ -26,6 +27,64 @@ import { heart } from "ascii.rest/pieces";
 // Piezas ASCII locales disponibles por nombre en `securityShowcase`.
 // Cualquier otro nombre se carga desde el catálogo de ascii.rest (p. ej. "matrix-rain").
 const localAscii: Record<string, unknown> = { filetree, radar, cloudsea, amerfort, snowtrain, dissolve }
+
+// Logos de todas las plantillas del panel (descargados de templates.aetherpanel.es/icons).
+// El texto alternativo se traduce en el diccionario.
+const templateSources = [
+  // Juegos
+  "/templates/minecraft-java.png",
+  "/templates/minecraft-bedrock.png",
+  "/templates/rust.png",
+  "/templates/ark.png",
+  "/templates/fivem.svg",
+  "/templates/palworld.png",
+  "/templates/valheim.png",
+  "/templates/csgo.png",
+  "/templates/css.png",
+  "/templates/cstrike.svg",
+  "/templates/tf2.png",
+  "/templates/gmod.png",
+  "/templates/terraria.png",
+  "/templates/satisfactory.png",
+  "/templates/factorio.png",
+  "/templates/7days2die.png",
+  "/templates/zomboid.png",
+  "/templates/dontstarvetogether.png",
+  "/templates/corekeeper.png",
+  "/templates/eco.png",
+  "/templates/arma3.png",
+  "/templates/armareforger.png",
+  "/templates/squad.png",
+  "/templates/insurgencysandstorm.png",
+  "/templates/killingfloor2.png",
+  "/templates/left4dead2.png",
+  "/templates/mordhau.png",
+  "/templates/barotrauma.png",
+  "/templates/starbound.png",
+  "/templates/unturned.png",
+  "/templates/hytale.png",
+  "/templates/necesse.png",
+  "/templates/stn.png",
+  "/templates/vintagestory.png",
+  // Aplicaciones, bots y servicios
+  "/templates/discord.svg",
+  "/templates/nodejs.svg",
+  "/templates/python.svg",
+  "/templates/go.svg",
+  "/templates/java.svg",
+  "/templates/dotnet.svg",
+  "/templates/php.svg",
+  "/templates/laravel.svg",
+  "/templates/bun.svg",
+  "/templates/n8n.svg",
+  "/templates/lavalink.svg",
+  "/templates/teamspeak3.svg",
+  // Bases de datos
+  "/templates/postgresql.svg",
+  "/templates/mariadb.svg",
+  "/templates/mongodb.svg",
+  "/templates/redis.svg",
+]
 
 type AsciiPiece = Parameters<typeof Ascii>[0]["piece"]
 
@@ -119,6 +178,21 @@ export function LandingPage({ locale }: { locale: Locale }) {
   // Reserva el ancho de la palabra m?s larga del idioma activo
   const heroGhost = `${t.hero.prefix} ${dynamicWords.reduce((a, b) => (b.length > a.length ? b : a))}`
 
+  const carouselItems = useMemo(
+    () =>
+      templateSources.map((src, index) => {
+        const name = t.carousel.alts[index % t.carousel.alts.length]
+        const subtitle =
+          index < 34
+            ? t.carousel.categories.games
+            : index < 46
+              ? t.carousel.categories.apps
+              : t.carousel.categories.databases
+        return { src, alt: name, title: name, subtitle }
+      }),
+    [t],
+  )
+
   useEffect(() => {
     const wordInterval = setInterval(() => {
       setWordFade(false)
@@ -165,7 +239,6 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (!versionPanelOpen) return
-
     const handlePointerDown = (event: MouseEvent) => {
       if (versionPanelRef.current && !versionPanelRef.current.contains(event.target as Node)) {
         setVersionPanelOpen(false)
@@ -886,6 +959,41 @@ export function LandingPage({ locale }: { locale: Locale }) {
           onSelectExperience={setSelectedExperience}
           alt={t.map.alt}
         />
+      </section>
+
+      {/* Carrusel de plantillas entre el mapa y las funciones */}
+      <section className="relative w-full overflow-hidden bg-[#0B0C0F]">
+        <div className="relative mx-auto h-[440px] w-full sm:h-[500px] md:h-[560px]">
+          <FlexCarousel
+            items={carouselItems}
+            preset="liquid"
+            intro="rise"
+            cardHeight={0.5}
+            gap={12}
+            squeeze={0.2}
+            focusOnClick
+            captions
+            fit="natural"
+            radius={0}
+            lensWidth={0.74}
+            lensHeight={1.18}
+            tilt={62}
+            roundness={1}
+            bend={0.34}
+            reach={0.38}
+            curl="twist"
+            dispersion={0.45}
+            liquid={0}
+            followCursor={false}
+            autoplay={false}
+            interval={4}
+            captureWheel={false}
+            ariaLabel={t.carousel.label}
+            roledescription={t.carousel.roledescription}
+            ofLabel={t.carousel.of}
+            background="#0B0C0F"
+          />
+        </div>
       </section>
 
       <section id="narrative" className="relative py-20 md:py-32 px-4 animate-on-scroll">
