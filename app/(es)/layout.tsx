@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { asciiMono, departureMono, sharedIcons, sharedViewport } from "@/lib/fonts"
+import { MikuCursor } from "@/components/miku-cursor"
 import "../globals.css"
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default function SpanishRootLayout({
   return (
     <html lang="es" className={`${departureMono.variable} ${asciiMono.variable} bg-[#0B0C0F]`}>
       <body className="font-sans antialiased bg-[#0B0C0F]">
+        <MikuCursor />
         {children}
         <Analytics />
       </body>

@@ -303,6 +303,41 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Custom Miku Hatsune cursor (native .cur fallback + animated overlay hide) */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor: url("/cursor/miku-web/default.cur") 0 0, auto;
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  label[for],
+  .cursor-pointer {
+    cursor: url("/cursor/miku-web/pointer.cur") 5 1, pointer;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"],
+  .cursor-text {
+    cursor: url("/cursor/Miku-Hatsune-a1a5a110/Text_1.cur") 15 16, text;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  .cursor-not-allowed {
+    cursor: url("/cursor/miku-web/not-allowed.cur") 12 12, not-allowed;
+  }
+
+  html.miku-cursor-active,
+  html.miku-cursor-active * {
+    cursor: none !important;
+  }
+}
+
 /* Add progress bar animation */
 @keyframes progress {
   from {

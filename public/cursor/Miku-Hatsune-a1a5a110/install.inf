@@ -1,0 +1,56 @@
+[Version]
+signature="$CHICAGO$"
+
+[DefaultInstall]
+CopyFiles = Scheme.Cur
+AddReg = Scheme.Reg
+
+[DestinationDirs]
+Scheme.Cur = 10,"Cursors\246912"
+
+[Scheme.Cur]
+EWResize.cur
+Help_32-48-64.ani
+Link_32-48-64.ani
+Link_1_32-48-64.ani
+Move.cur
+Move_1.cur
+AppStarting_32-48-64.ani
+Normal.cur
+NotAllowed_32-48-64.ani
+NotAllowed_1_32-48-64.ani
+Normal_32-48-64.ani
+NSResize.cur
+NWResize.cur
+NWResize_1.cur
+Precision.cur
+Precision_1.cur
+Text.cur
+Text_1.cur
+Wait_32-48-64.ani
+Wait_1_32-48-64.ani
+
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors","SizeWE",,"%10%\Cursors\246912\EWResize.cur"
+HKCU,"Control Panel\Cursors","Help",,"%10%\Cursors\246912\Help_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Hand",,"%10%\Cursors\246912\Link_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Hand",,"%10%\Cursors\246912\Link_1_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeAll",,"%10%\Cursors\246912\Move.cur"
+HKCU,"Control Panel\Cursors","SizeAll",,"%10%\Cursors\246912\Move_1.cur"
+HKCU,"Control Panel\Cursors","AppStarting",,"%10%\Cursors\246912\AppStarting_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Arrow",,"%10%\Cursors\246912\Normal.cur"
+HKCU,"Control Panel\Cursors","No",,"%10%\Cursors\246912\NotAllowed_32-48-64.ani"
+HKCU,"Control Panel\Cursors","No",,"%10%\Cursors\246912\NotAllowed_1_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Arrow",,"%10%\Cursors\246912\Normal_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeNS",,"%10%\Cursors\246912\NSResize.cur"
+HKCU,"Control Panel\Cursors","SizeNWSE",,"%10%\Cursors\246912\NWResize.cur"
+HKCU,"Control Panel\Cursors","SizeNWSE",,"%10%\Cursors\246912\NWResize_1.cur"
+HKCU,"Control Panel\Cursors","Crosshair",,"%10%\Cursors\246912\Precision.cur"
+HKCU,"Control Panel\Cursors","Crosshair",,"%10%\Cursors\246912\Precision_1.cur"
+HKCU,"Control Panel\Cursors","IBeam",,"%10%\Cursors\246912\Text.cur"
+HKCU,"Control Panel\Cursors","IBeam",,"%10%\Cursors\246912\Text_1.cur"
+HKCU,"Control Panel\Cursors","Wait",,"%10%\Cursors\246912\Wait_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Wait",,"%10%\Cursors\246912\Wait_1_32-48-64.ani"
+; Set scheme name
+HKCU,"Control Panel\Cursors",,,"Miku Hatsune 246912"
+HKCU,"Control Panel\Cursors\Schemes","Miku Hatsune 246912",,"%10%\Cursors\246912\Normal_32-48-64.ani,%10%\Cursors\246912\Help_32-48-64.ani,%10%\Cursors\246912\AppStarting_32-48-64.ani,%10%\Cursors\246912\Wait_1_32-48-64.ani,%10%\Cursors\246912\Precision_1.cur,%10%\Cursors\246912\Text_1.cur,,%10%\Cursors\246912\NotAllowed_1_32-48-64.ani,%10%\Cursors\246912\NSResize.cur,%10%\Cursors\246912\EWResize.cur,%10%\Cursors\246912\NWResize_1.cur,,%10%\Cursors\246912\Move_1.cur,,%10%\Cursors\246912\Link_1_32-48-64.ani,,"
