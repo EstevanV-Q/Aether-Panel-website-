@@ -8,9 +8,7 @@ import Link from "next/link"
 import { AnimatedText } from "@/components/animated-text"
 import { dictionaries, getSecurityShowcase, type Locale } from "@/lib/i18n"
 import { CustomDroneIcon } from "@/components/drone-icon"
-import { WorldMap } from "@/components/world-map"
-import { experiences } from "@/lib/experience-data"
-import type { Experience } from "@/lib/experience-data"
+import { AsciiOcean } from "@/components/ascii-ocean"
 //import { Github } from "lucide-react";
 import { FaDiscord, FaPaypal } from "react-icons/fa";
 
@@ -164,7 +162,6 @@ export function LandingPage({ locale }: { locale: Locale }) {
   const [dynamicWordIndex, setDynamicWordIndex] = useState(0)
   const [wordFade, setWordFade] = useState(true)
   const [dashboardScrollOffset, setDashboardScrollOffset] = useState(0)
-  const [selectedExperience, setSelectedExperience] = useState<Experience | null>(null)
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const [versionPanelOpen, setVersionPanelOpen] = useState(false)
@@ -549,11 +546,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 <Link
                   href="/"
                   aria-current={locale === "en" ? "page" : undefined}
-                  className={`px-1.5 py-0.5 rounded transition-colors duration-300 ${
-                    locale === "en"
-                      ? "text-[#F2F3F5] bg-white/10"
-                      : "text-[#A7ABB3] hover:text-[#F2F3F5]"
-                  }`}
+                  className={`px-1.5 py-0.5 rounded transition-colors duration-300 ${locale === "en"
+                    ? "text-[#F2F3F5] bg-white/10"
+                    : "text-[#A7ABB3] hover:text-[#F2F3F5]"
+                    }`}
                 >
                   EN
                 </Link>
@@ -561,11 +557,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 <Link
                   href="/es"
                   aria-current={locale === "es" ? "page" : undefined}
-                  className={`px-1.5 py-0.5 rounded transition-colors duration-300 ${
-                    locale === "es"
-                      ? "text-[#F2F3F5] bg-white/10"
-                      : "text-[#A7ABB3] hover:text-[#F2F3F5]"
-                  }`}
+                  className={`px-1.5 py-0.5 rounded transition-colors duration-300 ${locale === "es"
+                    ? "text-[#F2F3F5] bg-white/10"
+                    : "text-[#A7ABB3] hover:text-[#F2F3F5]"
+                    }`}
                 >
                   ES
                 </Link>
@@ -953,46 +948,63 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </p>
         </div>
 
-        <WorldMap
-          experiences={experiences}
-          selectedExperience={selectedExperience}
-          onSelectExperience={setSelectedExperience}
-          alt={t.map.alt}
-        />
+        <AsciiOcean label={t.map.oceanLabel} />
       </section>
 
       {/* Carrusel de plantillas entre el mapa y las funciones */}
-      <section className="relative w-full overflow-hidden bg-[#0B0C0F]">
-        <div className="relative mx-auto h-[440px] w-full sm:h-[500px] md:h-[560px]">
-          <FlexCarousel
-            items={carouselItems}
-            preset="liquid"
-            intro="rise"
-            cardHeight={0.5}
-            gap={12}
-            squeeze={0.2}
-            focusOnClick
-            captions
-            fit="natural"
-            radius={0}
-            lensWidth={0.74}
-            lensHeight={1.18}
-            tilt={62}
-            roundness={1}
-            bend={0.34}
-            reach={0.38}
-            curl="twist"
-            dispersion={0.45}
-            liquid={0}
-            followCursor={false}
-            autoplay={false}
-            interval={4}
-            captureWheel={false}
-            ariaLabel={t.carousel.label}
-            roledescription={t.carousel.roledescription}
-            ofLabel={t.carousel.of}
-            background="#0B0C0F"
-          />
+      <section className="relative w-full overflow-hidden bg-[#0B0C0F] py-14 md:py-20">
+        <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 items-center gap-10 px-4 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[1.15fr_0.85fr]">
+          <div
+            className="relative order-2 h-[280px] w-full sm:h-[300px] lg:order-1 lg:h-[340px]"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent)",
+            }}
+          >
+            <FlexCarousel
+              items={carouselItems}
+              preset="liquid"
+              intro="rise"
+              cardHeight={0.42}
+              gap={12}
+              squeeze={0.2}
+              focusOnClick
+              captions
+              fit="natural"
+              radius={0}
+              lensWidth={0.74}
+              lensHeight={1.18}
+              tilt={62}
+              roundness={1}
+              bend={0.34}
+              reach={0.38}
+              curl="twist"
+              dispersion={0.45}
+              liquid={0}
+              followCursor={false}
+              autoplay
+              interval={2.5}
+              captureWheel={false}
+              ariaLabel={t.carousel.label}
+              roledescription={t.carousel.roledescription}
+              ofLabel={t.carousel.of}
+              background="#0B0C0F"
+            />
+          </div>
+          <div className="order-1 max-w-[620px] lg:order-2 lg:max-w-none">
+            <div className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#A7ABB3] mb-4 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
+              {t.carousel.eyebrow}
+            </div>
+            <h2 className="font-serif text-[30px] leading-[1.15] md:text-[36px] lg:text-[40px] lg:leading-[1.1] font-medium mb-4">
+              {t.carousel.title}
+            </h2>
+            <p className="text-[#A7ABB3] text-sm md:text-base leading-relaxed">
+              {t.carousel.subtitle}
+            </p>
+          </div>
         </div>
       </section>
 

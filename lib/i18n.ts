@@ -540,9 +540,15 @@ export const dictionaries = {
       title: "Your servers, anywhere",
       subtitle: "Add servers as secondary nodes and manage them from the main panel.",
       alt: "World map",
+      oceanLabel:
+        "An ASCII ocean seen from above: three sharks of different sizes, a hammerhead and schools of small fish swimming.",
       logoAlt: "Partner logo",
     },
     carousel: {
+      eyebrow: "Template library",
+      title: "50 templates, one click away",
+      subtitle:
+        "From Minecraft and Rust to MySQL and MongoDB — choose a template, set your resources and launch in one click.",
       label: "Template gallery",
       roledescription: "carousel",
       of: "of",
@@ -757,9 +763,15 @@ export const dictionaries = {
       title: "Tus servidores, donde quieras",
       subtitle: "Añade servidores como nodos secundarios y gestiónalos desde el panel principal.",
       alt: "Mapa del mundo",
+      oceanLabel:
+        "Un océano ASCII visto desde arriba: tres tiburones de distintos tamaños, un tiburón martillo y bancos de peces pequeños nadando.",
       logoAlt: "Logo de colaborador",
     },
     carousel: {
+      eyebrow: "Biblioteca de plantillas",
+      title: "50 plantillas, a un clic",
+      subtitle:
+        "Desde Minecraft y Rust hasta MySQL y MongoDB: elige una plantilla, ajusta los recursos y arranca en un clic.",
       label: "Galería de plantillas",
       roledescription: "carrusel",
       of: "de",

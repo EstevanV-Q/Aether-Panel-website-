@@ -101,6 +101,9 @@ importers:
       ascii.rest:
         specifier: ^0.4.0
         version: 0.4.0(react@19.2.0)
+      asciify-engine:
+        specifier: ^4.34.1
+        version: 4.34.1
       autoprefixer:
         specifier: ^10.4.20
         version: 10.7.0(postcss@8.5.33)
@@ -1363,6 +1366,10 @@ packages:
     peerDependenciesMeta:
       react:
         optional: true
+
+  asciify-engine@4.34.1:
+    resolution: {integrity: sha512-+t19tmQGO9aRax+putryWLqiCavqdcr7MWxffy2XvmyIvE9PWhzoNT4CRDB9YG5L+VIE/NK0EuaZcu/JzhbEcA==}
+    hasBin: true
 
   autoprefixer@10.7.0:
     resolution: {integrity: sha512-M4rWhYFPp8YSAfqLDT/wRN9trfe/Z/aZLPxrLQJUQRTPrChss2T+hmgaV5770J52bLuGOMzt6Hjl8tEb6YWv5Q==}
@@ -3112,6 +3119,8 @@ snapshots:
   ascii.rest@0.4.0(react@19.2.0):
     optionalDependencies:
       react: 19.2.0
+
+  asciify-engine@4.34.1: {}
 
   autoprefixer@10.7.0(postcss@8.5.33):
     dependencies:
