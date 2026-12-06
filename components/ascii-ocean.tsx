@@ -27,7 +27,7 @@ export function AsciiOcean({ label }: AsciiOceanProps) {
       ink: "var(--text-primary)",
       tint: false,
       interactive: false,
-      poster: "/ocean-poster.png",
+      poster: "/ocean-poster.webp",
       look: {
         hover: "none",
         cellSize: 6,
@@ -38,16 +38,5 @@ export function AsciiOcean({ label }: AsciiOceanProps) {
     return () => handle.destroy()
   }, [label])
 
-  return (
-    <div
-      ref={containerRef}
-      className="relative aspect-[1138/640] w-full"
-      style={{
-        maskImage:
-          "linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent)",
-        WebkitMaskImage:
-          "linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent)",
-      }}
-    />
-  )
+  return <div ref={containerRef} className="relative h-full w-full" />
 }

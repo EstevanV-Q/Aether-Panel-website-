@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 type CursorState =
   | "default"
@@ -177,12 +177,14 @@ function resolveCursorState(target: EventTarget | null, isDragging: boolean): Cu
 export function MikuCursor() {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
+  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
     const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)")
     const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)")
 
     let active = false
+    let preloaded = false
     let visible = false
     let isPointerDown = false
     let posX = -100
@@ -291,6 +293,8 @@ export function MikuCursor() {
     }
 
     const preloadAllFrames = () => {
+      if (preloaded) return
+      preloaded = true
       const seen = new Set<string>()
       for (const spec of Object.values(CURSORS)) {
         for (const src of spec.frames) {
@@ -306,10 +310,15 @@ export function MikuCursor() {
       const shouldActivate = finePointerMq.matches && !reducedMotionMq.matches
       if (shouldActivate === active) return
       active = shouldActivate
+      setEnabled(shouldActivate)
 
       if (active) {
         document.documentElement.classList.add("miku-cursor-active")
-        preloadAllFrames()
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(preloadAllFrames, { timeout: 1000 })
+        } else {
+          window.setTimeout(preloadAllFrames, 300)
+        }
         renderCurrentFrame()
         window.addEventListener("pointermove", onPointerMove, { passive: true })
         window.addEventListener("pointerdown", onPointerDown, { passive: true })
@@ -351,6 +360,8 @@ export function MikuCursor() {
       }
     }
   }, [])
+
+  if (!enabled) return null
 
   return (
     <div

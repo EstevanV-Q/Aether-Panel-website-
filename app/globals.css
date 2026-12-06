@@ -218,19 +218,27 @@ pre[role="img"] {
 @keyframes blur-reveal {
   from {
     opacity: 0;
-    transform: translateY(12px);
-    filter: blur(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 .stagger-reveal {
-  animation: blur-reveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: blur-reveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
+}
+
+#metrics,
+#security,
+#map,
+#narrative,
+#faq,
+#cta {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
 
 /* Added dashboard image slide-up animation from bottom */
@@ -257,6 +265,39 @@ pre[role="img"] {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* Version panel reveal (replaces framer-motion for a lighter first load) */
+.version-panel {
+  animation: panel-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.version-panel-content {
+  animation: panel-content-in 0.28s ease-out 0.06s both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes panel-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -381,7 +422,23 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .logo-marquee-content {
     animation-play-state: paused;
+  }
+
+  .stagger-reveal,
+  .animate-on-scroll,
+  .dashboard-image,
+  .version-panel,
+  .version-panel-content {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
   }
 }

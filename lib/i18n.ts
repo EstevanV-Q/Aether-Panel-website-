@@ -494,6 +494,7 @@ export const dictionaries = {
       install: "Install",
       menu: "Toggle menu",
       language: "Language",
+      skipToContent: "Skip to content",
     },
     panel: {
       version: "Version",
@@ -716,6 +717,7 @@ export const dictionaries = {
       install: "Instalar",
       menu: "Abrir menú",
       language: "Idioma",
+      skipToContent: "Saltar al contenido",
     },
     panel: {
       version: "Versión",

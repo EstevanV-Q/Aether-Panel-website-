@@ -36,6 +36,5 @@ export const sharedIcons = {
 export const sharedViewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   themeColor: "#0B0C0F",
 }
