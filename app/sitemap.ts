@@ -1,32 +1,35 @@
 import type { MetadataRoute } from "next"
+import { siteUpdatedAt, siteUrl } from "@/lib/site"
 
-const siteUrl = "https://aetherpanel.es"
+const languages = {
+  en: siteUrl,
+  es: `${siteUrl}/es`,
+  "x-default": siteUrl,
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: siteUrl,
-      lastModified: new Date(),
+      lastModified: siteUpdatedAt,
       changeFrequency: "monthly",
       priority: 1,
-      alternates: {
-        languages: {
-          en: siteUrl,
-          es: `${siteUrl}/es`,
-        },
-      },
+      alternates: { languages },
+      images: [
+        `${siteUrl}/dashboard-screenshot.webp`,
+        `${siteUrl}/ocean-poster.webp`,
+      ],
     },
     {
       url: `${siteUrl}/es`,
-      lastModified: new Date(),
+      lastModified: siteUpdatedAt,
       changeFrequency: "monthly",
       priority: 0.9,
-      alternates: {
-        languages: {
-          en: siteUrl,
-          es: `${siteUrl}/es`,
-        },
-      },
+      alternates: { languages },
+      images: [
+        `${siteUrl}/dashboard-screenshot.webp`,
+        `${siteUrl}/ocean-poster.webp`,
+      ],
     },
   ]
 }

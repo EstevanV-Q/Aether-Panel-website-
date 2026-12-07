@@ -606,7 +606,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           <div ref={heroContentRef} className="max-w-[1120px] w-full mx-auto relative z-10">
             <div className="text-center mb-8 md:mb-12">
               <h1 className="font-serif text-[44px] leading-[1.1] md:text-[72px] md:leading-[1.05] font-medium mb-6">
-                <HeroWord prefix={t.hero.prefix} words={dynamicWords} ghost={heroGhost} />
+                <HeroWord prefix={t.hero.prefix} words={dynamicWords} ghost={heroGhost} />{" "}
                 <span className="block text-[min(6.7vw,80px)] leading-[1.05] font-light whitespace-nowrap">
                   {t.hero.line2}
                 </span>

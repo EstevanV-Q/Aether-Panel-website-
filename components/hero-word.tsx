@@ -41,9 +41,12 @@ export function HeroWord({ prefix, words, ghost }: HeroWordProps) {
       style={{ willChange: "opacity, filter" }}
     >
       <span className="relative inline-block whitespace-nowrap">
-        <span aria-hidden className="invisible">
-          {ghost}
-        </span>
+        {/*
+          Reserva el ancho de la palabra más larga sin escribirla en el DOM:
+          `content` generado por CSS mantiene la maquetación estable pero no
+          contamina el texto del <h1> que leen los buscadores.
+        */}
+        <span aria-hidden className="hero-word-ghost invisible" data-ghost={ghost} />
         <span className="absolute inset-0 text-center">
           {prefix} {words[index]}
         </span>

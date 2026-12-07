@@ -317,6 +317,11 @@ pre[role="img"] {
   animation: blur-transition 0.5s cubic-bezier(0.21, 0.47, 0.32, 0.98) forwards;
 }
 
+/* Reserva el ancho del H1 con la palabra más larga sin añadir texto al DOM. */
+.hero-word-ghost::before {
+  content: attr(data-ghost);
+}
+
 /* Scroll Animations */
 .animate-on-scroll {
   opacity: 0;
