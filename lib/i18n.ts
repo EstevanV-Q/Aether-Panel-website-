@@ -515,7 +515,7 @@ export const dictionaries = {
     hero: {
       prefix: "All your",
       line2: "servers. One panel.",
-      words: ["Minecraft", "Rust", "Discord bots", "websites", "game servers", "Docker", "your panel"],
+      words: ["Minecraft", "Rust", "Docker", "game", "web", "database", "Discord bot"],
       copied: "Copied!",
       copy: "Copy install command",
       dashboardAlt: "Aether Panel dashboard",

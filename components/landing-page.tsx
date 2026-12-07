@@ -8,6 +8,9 @@ import Link from "next/link"
 import { dictionaries, getSecurityShowcase, type Locale } from "@/lib/i18n"
 import { CustomDroneIcon } from "@/components/drone-icon"
 import { LazyMount } from "@/components/lazy-mount"
+import { HeroAscii } from "@/components/hero-ascii"
+import { HeroWord } from "@/components/hero-word"
+import { LiveStats } from "@/components/live-stats"
 //import { Github } from "lucide-react";
 import { FaDiscord, FaPaypal } from "react-icons/fa";
 
@@ -100,55 +103,6 @@ function ShowcaseAscii({ name }: { name: string }) {
   )
 }
 
-function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: string }) {
-  const [displayValue, setDisplayValue] = useState("0")
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          const numericStr = value.replace(/[^0-9.]/g, "")
-          const targetNum = Number.parseFloat(numericStr)
-          const unit = value.replace(/[0-9.]/g, "")
-
-          // Mientras no hay dato real (o si el endpoint falla) se muestra el texto tal cual.
-          if (!Number.isFinite(targetNum)) {
-            setDisplayValue(value)
-            observer.disconnect()
-            return
-          }
-
-          setDisplayValue("0")
-          let current = 0
-          const increment = targetNum / 60
-          const interval = setInterval(() => {
-            current += increment
-            if (current >= targetNum) {
-              setDisplayValue(`${targetNum}${unit}`)
-              clearInterval(interval)
-            } else {
-              setDisplayValue(`${current.toFixed(1)}${unit}`.replace(".0", ""))
-            }
-          }, 16)
-
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.5 },
-    )
-
-    if (ref.current) observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [value])
-
-  return (
-    <div className="text-8xl" ref={ref}>
-      {displayValue}
-    </div>
-  )
-}
-
 export function LandingPage({ locale }: { locale: Locale }) {
   const t = dictionaries[locale]
   const securityShowcase = getSecurityShowcase(locale)
@@ -161,14 +115,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
   const [selectedFeature, setSelectedFeature] = useState(0)
   const [imageFade, setImageFade] = useState(true)
   const [autoRotationKey, setAutoRotationKey] = useState(0)
-  const [dynamicWordIndex, setDynamicWordIndex] = useState(0)
-  const [wordFade, setWordFade] = useState(true)
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const [versionPanelOpen, setVersionPanelOpen] = useState(false)
-  const [liveStats, setLiveStats] = useState<{ panels: number; servers: number; windowDays: number } | null>(null)
-  const [heroAsciiReady, setHeroAsciiReady] = useState(false)
-  const [isMobileViewport, setIsMobileViewport] = useState(false)
   const versionPanelRef = useRef<HTMLDivElement>(null)
   const dashboardRef = useRef<HTMLDivElement>(null)
   const dashboardTiltRef = useRef<HTMLDivElement>(null)
@@ -195,49 +144,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
     [t],
   )
 
-  useEffect(() => {
-    const wordInterval = setInterval(() => {
-      setWordFade(false)
-      setTimeout(() => {
-        setDynamicWordIndex((prev) => (prev + 1) % dynamicWords.length)
-        setWordFade(true)
-      }, 300)
-    }, 3000)
-
-    return () => clearInterval(wordInterval)
-  }, [])
-
   // Estadísticas reales de la red: https://stats.aetherpanel.es/v1/stats
   // (/v1/ping es el POST con el que cada panel reporta; la lectura pública es /v1/stats)
-  useEffect(() => {
-    let cancelled = false
-
-    const loadStats = async () => {
-      try {
-        const response = await fetch("https://stats.aetherpanel.es/v1/stats", { cache: "no-store" })
-        if (!response.ok) return
-        const data = await response.json()
-        if (cancelled) return
-        if (typeof data?.panels === "number" && typeof data?.servers === "number") {
-          setLiveStats({
-            panels: data.panels,
-            servers: data.servers,
-            windowDays: typeof data.windowDays === "number" ? data.windowDays : 30,
-          })
-        }
-      } catch {
-        // Si la API no responde se conserva el último dato (o el placeholder).
-      }
-    }
-
-    loadStats()
-    const refresh = setInterval(loadStats, 5 * 60 * 1000)
-
-    return () => {
-      cancelled = true
-      clearInterval(refresh)
-    }
-  }, [])
+  // Se cargan dentro de <LiveStats /> para que la respuesta no re-renderice la página entera.
 
   useEffect(() => {
     if (!versionPanelOpen) return
@@ -350,39 +259,28 @@ export function LandingPage({ locale }: { locale: Locale }) {
     }
   }, [isMenuOpen])
 
-  // Diferimos el ASCII del hero hasta después del primer pintado / idle para no bloquear FCP/LCP/TBT en móvil.
-  useEffect(() => {
-    setIsMobileViewport(window.matchMedia("(max-width: 767px)").matches)
-    let cancelled = false
-    let timeoutId: number | undefined
-    let idleId: number | undefined
-
-    const enable = () => {
-      if (!cancelled) setHeroAsciiReady(true)
-    }
-
-    const rafId = requestAnimationFrame(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(enable, { timeout: 300 })
-      } else {
-        timeoutId = window.setTimeout(enable, 120)
-      }
-    })
-
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(rafId)
-      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleId)
-      }
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
-    }
-  }, [])
-
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id)
     if (element) {
       element.scrollIntoView({ behavior: "smooth" })
+      // The sections below mount their ASCII pieces as they approach, so the
+      // page gets shorter while the smooth scroll is still running and the
+      // target can end up off-screen. Re-align once scrolling stops.
+      let done = false
+      const realign = () => {
+        if (done) return
+        done = true
+        if (Math.abs(element.getBoundingClientRect().top) > 8) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      }
+      const hasScrollEnd = "onscrollend" in window
+      if (hasScrollEnd) {
+        window.addEventListener("scrollend", realign, { once: true })
+        window.setTimeout(realign, 1200)
+      } else {
+        window.setTimeout(realign, 900)
+      }
     }
     setIsMenuOpen(false)
   }
@@ -684,25 +582,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden"
         >
           {/* Fondo ASCII temporal (reemplaza Fondo1.jpg) */}
-          <div
-            className={`absolute inset-0 pointer-events-none overflow-hidden transition-opacity duration-500 ${heroAsciiReady ? "opacity-100" : "opacity-0"
-              }`}
-          >
-            {heroAsciiReady && (
-              <Ascii
-                piece={snowtrain}
-                options={{ fps: isMobileViewport ? 4 : 9 }}
-                style={{
-                  position: "absolute",
-                  top: "35%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  width: "100%",
-                  height: "100%",
-                }}
-              />
-            )}
-          </div>
+          <HeroAscii />
           {/* <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -726,20 +606,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           <div ref={heroContentRef} className="max-w-[1120px] w-full mx-auto relative z-10">
             <div className="text-center mb-8 md:mb-12">
               <h1 className="font-serif text-[44px] leading-[1.1] md:text-[72px] md:leading-[1.05] font-medium mb-6">
-                <span
-                  className={`block text-[min(6.7vw,80px)] leading-[1.05] font-light whitespace-nowrap transition-all duration-500 ${wordFade ? "opacity-100 blur-0" : "opacity-0 blur-lg"
-                    }`}
-                >
-                  <span className="relative inline-block whitespace-nowrap">
-                    {/* Reserva el ancho de la palabra más larga para que la línea no se mueva */}
-                    <span aria-hidden className="invisible">
-                      {heroGhost}
-                    </span>
-                    <span className="absolute inset-0 text-center">
-                      {t.hero.prefix} {dynamicWords[dynamicWordIndex]}
-                    </span>
-                  </span>
-                </span>
+                <HeroWord prefix={t.hero.prefix} words={dynamicWords} ghost={heroGhost} />
                 <span className="block text-[min(6.7vw,80px)] leading-[1.05] font-light whitespace-nowrap">
                   {t.hero.line2}
                 </span>
@@ -895,40 +762,12 @@ export function LandingPage({ locale }: { locale: Locale }) {
               {t.metrics.subtitle}
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 max-w-[800px] mx-auto">
-              {[
-                {
-                  label: t.metrics.panelsLabel,
-                  value: liveStats ? String(liveStats.panels) : "—",
-                  desc: t.metrics.panelsDesc(liveStats?.windowDays ?? 30),
-                  color: "pink",
-                },
-                {
-                  label: t.metrics.serversLabel,
-                  value: liveStats ? String(liveStats.servers) : "—",
-                  desc: t.metrics.serversDesc,
-                  color: "purple",
-                },
-              ].map((metric, i) => (
-                <div
-                  key={i}
-                  className="p-6 md:p-10 text-center border border-white/10 border-t-0 border-b border-l-0 border-r-0 md:py-10 md:pb-20"
-                >
-                  <div
-                    className={`text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#A7ABB3] mb-4 flex items-center justify-center gap-2`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${metric.color === "pink" ? "bg-pink-400/60" : "bg-purple-400/60"}`}
-                    />
-                    {metric.label}
-                  </div>
-                  <div className="font-serif text-[48px] md:text-[72px] leading-none font-medium">
-                    <AnimatedCounter value={metric.value} />
-                  </div>
-                  <div className="text-[11px] md:text-xs text-[#A7ABB3] mt-3">{metric.desc}</div>
-                </div>
-              ))}
-            </div>
+            <LiveStats
+              panelsLabel={t.metrics.panelsLabel}
+              panelsDesc={t.metrics.panelsDesc}
+              serversLabel={t.metrics.serversLabel}
+              serversDesc={t.metrics.serversDesc}
+            />
           </div>
         </section>
 
@@ -976,7 +815,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     >
                       {item.ascii && (
                         <LazyMount
-                          className="w-full"
+                          className="w-full min-h-[220px] md:min-h-[280px]"
                           rootMargin="700px 0px"
                           placeholder={<div aria-hidden className="h-[220px] w-full md:h-[280px]" />}
                         >

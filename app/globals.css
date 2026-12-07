@@ -231,16 +231,6 @@ pre[role="img"] {
   opacity: 0;
 }
 
-#metrics,
-#security,
-#map,
-#narrative,
-#faq,
-#cta {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 700px;
-}
-
 /* Added dashboard image slide-up animation from bottom */
 @keyframes slide-up-from-bottom {
   from {
