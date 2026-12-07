@@ -18,7 +18,7 @@ export const asciiMono = Geist_Mono({
 export const sharedIcons = {
   icon: [
     { url: "/brand-emblem.png", sizes: "192x192", type: "image/png" },
-    { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    { url: "/brand-emblem.png", sizes: "any", type: "image/svg+xml" },
   ],
   shortcut: "/brand-emblem.png",
   apple: "/apple-icon.png",
